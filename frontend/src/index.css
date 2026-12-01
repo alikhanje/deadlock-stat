@@ -1,0 +1,173 @@
+
+:root {
+  --bg: #0f0d0b;
+  --surface: #1a1714;
+  --surface-hover: #24201b;
+  --border: #2e2924;
+  --text: #ece4d8;
+  --muted: #8f857a;
+  --accent: #e0a85a;
+  --good: #6cc68a;
+  --bad: #e2706a;
+  --radius: 10px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.header-inner {
+  height: 56px;
+  display: flex;
+  align-items: center;
+}
+
+.logo {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.logo-accent {
+  color: var(--accent);
+}
+
+
+.page-head {
+  margin: 28px 0 16px;
+}
+
+.page-head h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.page-head .muted {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.status {
+  padding: 24px 0;
+  color: var(--muted);
+}
+
+.status.error {
+  color: var(--bad);
+}
+
+
+.search {
+  width: 100%;
+  max-width: 320px;
+  margin-bottom: 16px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+}
+
+.search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  margin-bottom: 40px;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 8px 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.stats-table th {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.stats-table tbody tr + tr td {
+  border-top: 1px solid var(--border);
+}
+
+.stats-table tbody tr:hover {
+  background: var(--surface-hover);
+}
+
+.stats-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.sortable:hover,
+.sortable.active {
+  color: var(--accent);
+}
+
+.good {
+  color: var(--good);
+}
+
+.bad {
+  color: var(--bad);
+}
+
+.hero-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-icon {
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--bg);
+}
