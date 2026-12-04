@@ -3,7 +3,10 @@ import { useParams } from "react-router-dom";
 import { fetchPlayer, fetchPlayerMatches } from "../api.js";
 import HeroIcon from "../components/HeroIcon.jsx";
 import MatchRow from "../components/MatchRow.jsx";
+import SignatureHero from "../components/SignatureHero.jsx";
+import HeroBackdrop from "../components/HeroBackdrop.jsx";
 import { formatPercent, winRateClass } from "../utils/format.js";
+import { useInitialLoad } from "../initialLoad.jsx";
 
 const PAGE_SIZE = 20;
 
@@ -26,7 +29,7 @@ export default function Player() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
-
+  useInitialLoad(loading);
 
   useEffect(() => {
 
@@ -68,11 +71,14 @@ export default function Player() {
   if (loading) return <p className="status">Загружаем профиль…</p>;
   if (error && !player) return <p className="status error">Не удалось загрузить: {error}</p>;
 
-  const { summary, rank, top_heroes: topHeroes } = player;
+  const { summary, rank, top_heroes: topHeroes, signature_hero: signatureHero } = player;
+
+
+  const heroRgb = (signatureHero?.color ?? [221, 102, 56]).join(", ");
 
   return (
-    <section className="player-page">
-      {/* ---------- Шапка профиля ---------- */}
+    <section className="player-page" style={{ "--hero-rgb": heroRgb }}>
+      {signatureHero && <HeroBackdrop key={signatureHero.slug} hero={signatureHero} />}
       <div className="player-head">
         {player.avatar ? (
           <img className="avatar avatar-lg" src={player.avatar} alt="" />
@@ -102,7 +108,6 @@ export default function Player() {
         <p className="status">У этого игрока пока нет матчей в Deadlock.</p>
       ) : (
         <>
-          {/* ---------- Общая статистика ---------- */}
           <div className="stat-grid">
             <StatTile label="Матчей" value={summary.matches.toLocaleString("ru-RU")} />
             <StatTile
@@ -119,7 +124,8 @@ export default function Player() {
             <StatTile label="Игр за месяц" value={summary.last_30d_matches} />
           </div>
 
-          {/* ---------- Любимые герои ---------- */}
+          {signatureHero && <SignatureHero hero={signatureHero} />}
+
           <h2 className="section-title">Любимые герои</h2>
           <div className="table-wrap">
             <table className="stats-table">
@@ -149,13 +155,12 @@ export default function Player() {
             </table>
           </div>
 
-          {/* ---------- Матчи ---------- */}
           <h2 className="section-title">
             Последние матчи <span className="muted small">{matches.length} из {totalMatches}</span>
           </h2>
           <ul className="match-list">
             {matches.map((match) => (
-              <MatchRow key={match.match_id} match={match} />
+              <MatchRow key={match.match_id} match={match} accountId={player.account_id} />
             ))}
           </ul>
 
