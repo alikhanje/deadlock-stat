@@ -31,6 +31,10 @@ export function fetchPlayer(accountId) {
   return getJson(`/api/players/${accountId}`);
 }
 
+export function fetchMatch(matchId) {
+  return getJson(`/api/matches/${matchId}`);
+}
+
 export function fetchPlayerMatches(accountId, offset = 0, limit = 20) {
   return getJson(`/api/players/${accountId}/matches?offset=${offset}&limit=${limit}`);
 }
