@@ -1,15 +1,34 @@
-
+/* Палитра снята с официального сайта playdeadlock.com и из игры (цвета категорий — deadlock.wiki). */
 :root {
-  --bg: #0f0d0b;
-  --surface: #1a1714;
-  --surface-hover: #24201b;
-  --border: #2e2924;
-  --text: #ece4d8;
-  --muted: #8f857a;
-  --accent: #e0a85a;
-  --good: #6cc68a;
-  --bad: #e2706a;
-  --radius: 10px;
+  /* Основа: почти чёрный фон, кремовый текст, оранжевый акцент */
+  --bg: #070707;
+  --surface: #111315;
+  --surface-hover: #1b1e21;
+  --border: #2c2e31;
+  --text: #f7e9d5;
+  --muted: rgba(247, 233, 213, 0.5);
+  --beige: #d4bba4;
+  --accent: #dd6638;
+  --accent-strong: #d95b2a;
+
+  /* Сигнальные цвета с официального сайта */
+  --good: #97da79;
+  --bad: #ef5b45;
+  --yellow: #ffe14d;
+  --cyan: #60cde3;
+
+  /* Игровые цвета: категории предметов и души */
+  --weapon: #d5903f;
+  --vitality: #74b01c;
+  --spirit: #c288f0;
+  --souls: #98ffde;
+
+  /* Шрифты */
+  --font-display: "Unbounded", "Arial Black", sans-serif;
+  --font-label: "Fira Sans Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Jost", system-ui, sans-serif;
+
+  --radius: 4px; /* интерфейс Deadlock угловатый, без больших скруглений */
   color-scheme: dark;
 }
 
@@ -21,8 +40,17 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-body);
   line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .container {
@@ -33,7 +61,7 @@ body {
 
 
 .site-header {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid var(--accent);
   background: var(--surface);
 }
 
@@ -44,8 +72,10 @@ body {
 }
 
 .logo {
+  font-family: var(--font-display);
   font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: 18px;
+  letter-spacing: 0.06em;
 }
 
 .logo-accent {
@@ -67,8 +97,8 @@ body {
 }
 
 .page-head .muted {
-  margin: 4px 0 0;
-  font-size: 14px;
+  margin: 6px 0 0;
+  font-size: 15px;
 }
 
 .status {
@@ -90,7 +120,12 @@ body {
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
+  font-family: var(--font-body);
   font-size: 15px;
+}
+
+.search::placeholder {
+  color: var(--muted);
 }
 
 .search:focus {
@@ -121,10 +156,11 @@ body {
 }
 
 .stats-table th {
-  font-size: 12px;
+  font-family: var(--font-label);
+  font-size: 13px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--muted);
   border-bottom: 1px solid var(--border);
 }
@@ -139,6 +175,9 @@ body {
 
 .stats-table .num {
   text-align: right;
+  font-family: var(--font-label);
+  font-size: 16px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -164,10 +203,13 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  font-family: var(--font-label);
+  font-size: 17px;
+  font-weight: 500;
 }
 
 .hero-icon {
-  border-radius: 8px;
+  border-radius: var(--radius);
   object-fit: cover;
   background: var(--bg);
 }
