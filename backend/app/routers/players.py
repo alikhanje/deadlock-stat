@@ -91,7 +91,11 @@ def build_top_heroes(history: list[dict], heroes: dict, limit: int = 5) -> list[
         s["deaths"] += m["player_deaths"]
         s["assists"] += m["player_assists"]
 
-    top = sorted(by_hero.items(), key=lambda item: item[1]["matches"], reverse=True)[:limit]
+    top = sorted(
+        by_hero.items(),
+        key=lambda item: (item[1]["matches"], item[1]["wins"] / item[1]["matches"]),
+        reverse=True,
+    )[:limit]
     return [
         {
             "hero_id": hero_id,
@@ -103,6 +107,21 @@ def build_top_heroes(history: list[dict], heroes: dict, limit: int = 5) -> list[
         }
         for hero_id, s in top
     ]
+
+
+def build_signature_hero(top_heroes: list[dict], heroes: dict, total_matches: int) -> dict | None:
+    if not top_heroes:
+        return None
+    best = top_heroes[0]
+    hero = heroes.get(best["hero_id"], {})
+    return {
+        **best,
+        "card": hero.get("card"),
+        "slug": hero.get("slug"),
+        "color": hero.get("color"),
+        "background": hero.get("background"),
+        "share": round(best["matches"] / total_matches * 100, 1),  # доля от всех матчей игрока
+    }
 
 
 
@@ -139,11 +158,14 @@ async def get_player(account_id: int):
     }
     profile.pop("matches_30d", None)
 
+    top_heroes = build_top_heroes(history, heroes)
+
     return {
         **profile,
         "rank": build_rank(rank, ranks_map),
         "summary": build_summary(history),
-        "top_heroes": build_top_heroes(history, heroes),
+        "signature_hero": build_signature_hero(top_heroes, heroes, len(history)),
+        "top_heroes": top_heroes,
     }
 
 

@@ -1,3 +1,5 @@
+import re
+
 import httpx
 from fastapi import HTTPException
 
@@ -32,14 +34,37 @@ async def get_json(path: str, params: dict | None = None, ttl: float = 60):
     return data
 
 
+def hero_slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
 async def get_heroes_map() -> dict[int, dict]:
     heroes = await get_json("/v1/assets/heroes", {"only_active": "true"}, ttl=3600)
     return {
         hero["id"]: {
             "name": hero["name"],
             "image": hero["images"].get("icon_image_small_webp") or hero["images"].get("icon_image_small"),
+            "card": hero["images"].get("icon_hero_card_webp") or hero["images"].get("icon_hero_card"),
+            "slug": hero_slug(hero["name"]),
+            "color": (hero.get("colors") or {}).get("ui"),
+            "background": hero["images"].get("background_image_webp") or hero["images"].get("background_image"),
         }
         for hero in heroes
+    }
+
+
+async def get_items_map() -> dict[int, dict]:
+    items = await get_json("/v1/assets/items", ttl=3600)
+    return {
+        item["id"]: {
+            "id": item["id"],
+            "name": item["name"],
+            "image": item.get("shop_image_webp") or item.get("shop_image") or item.get("image_webp"),
+            "slot": item.get("item_slot_type"),  # weapon / vitality / spirit
+            "tier": item.get("item_tier"),
+        }
+        for item in items
+        if item.get("type") == "upgrade"
     }
 
 
