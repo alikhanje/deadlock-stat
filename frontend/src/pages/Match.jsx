@@ -4,6 +4,7 @@ import { fetchMatch } from "../api.js";
 import HeroIcon from "../components/HeroIcon.jsx";
 import { formatDuration, formatSouls } from "../utils/format.js";
 import { useInitialLoad } from "../initialLoad.jsx";
+import LoadingEye from "../components/LoadingEye.jsx";
 
 
 function ItemIcon({ item }) {
@@ -112,7 +113,7 @@ export default function Match() {
     };
   }, [matchId]);
 
-  if (loading) return <p className="status">Загружаем матч…</p>;
+  if (loading) return <LoadingEye label="Загружаем матч" />;
   if (error) return <p className="status error">Не удалось загрузить матч: {error}</p>;
 
   const date = new Date(match.start_time * 1000).toLocaleString("ru-RU", {

@@ -7,6 +7,7 @@ import SignatureHero from "../components/SignatureHero.jsx";
 import HeroBackdrop from "../components/HeroBackdrop.jsx";
 import { formatPercent, winRateClass } from "../utils/format.js";
 import { useInitialLoad } from "../initialLoad.jsx";
+import LoadingEye from "../components/LoadingEye.jsx";
 
 const PAGE_SIZE = 20;
 
@@ -68,7 +69,7 @@ export default function Player() {
     }
   }
 
-  if (loading) return <p className="status">Загружаем профиль…</p>;
+  if (loading) return <LoadingEye label="Загружаем профиль" />;
   if (error && !player) return <p className="status error">Не удалось загрузить: {error}</p>;
 
   const { summary, rank, top_heroes: topHeroes, signature_hero: signatureHero } = player;

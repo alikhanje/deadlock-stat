@@ -3,6 +3,7 @@ import { fetchHeroes, fetchHeroStats } from "../api.js";
 import HeroIcon from "../components/HeroIcon.jsx";
 import { formatPercent, winRateClass } from "../utils/format.js";
 import { useInitialLoad } from "../initialLoad.jsx";
+import LoadingEye from "../components/LoadingEye.jsx";
 
 
 const COLUMNS = [
@@ -66,7 +67,7 @@ export default function Heroes() {
     }
   }
 
-  if (loading) return <p className="status">Загружаем статистику…</p>;
+  if (loading) return <LoadingEye label="Загружаем статистику" />;
   if (error) return <p className="status error">Не удалось загрузить: {error}</p>;
 
 

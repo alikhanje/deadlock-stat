@@ -32,6 +32,17 @@
 }
 
 
+/* Глаз внутри страницы (LoadingEye): по центру свободного места под шапкой, поменьше заставки */
+.loading-eye {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+}
+
+.loading-eye .loading-logo {
+  width: 72px;
+}
+
 @keyframes loading-spin {
   from {
     transform: rotate(0deg);
