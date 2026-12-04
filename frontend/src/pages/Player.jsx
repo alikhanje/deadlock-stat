@@ -1,0 +1,175 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { fetchPlayer, fetchPlayerMatches } from "../api.js";
+import HeroIcon from "../components/HeroIcon.jsx";
+import MatchRow from "../components/MatchRow.jsx";
+import { formatPercent, winRateClass } from "../utils/format.js";
+
+const PAGE_SIZE = 20;
+
+
+function StatTile({ label, value, className = "" }) {
+  return (
+    <div className="stat-tile">
+      <div className={`stat-value ${className}`}>{value}</div>
+      <div className="stat-label">{label}</div>
+    </div>
+  );
+}
+
+export default function Player() {
+  const { accountId } = useParams();
+
+  const [player, setPlayer] = useState(null);
+  const [matches, setMatches] = useState([]);
+  const [totalMatches, setTotalMatches] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState(null);
+
+
+  useEffect(() => {
+
+    let cancelled = false;
+
+    setLoading(true);
+    setError(null);
+    setPlayer(null);
+    setMatches([]);
+
+    Promise.all([fetchPlayer(accountId), fetchPlayerMatches(accountId, 0, PAGE_SIZE)])
+      .then(([playerData, matchesData]) => {
+        if (cancelled) return;
+        setPlayer(playerData);
+        setMatches(matchesData.items);
+        setTotalMatches(matchesData.total);
+      })
+      .catch((err) => !cancelled && setError(err.message))
+      .finally(() => !cancelled && setLoading(false));
+
+
+    return () => {
+      cancelled = true;
+    };
+  }, [accountId]);
+
+  async function loadMore() {
+    setLoadingMore(true);
+    try {
+      const data = await fetchPlayerMatches(accountId, matches.length, PAGE_SIZE);
+      setMatches([...matches, ...data.items]);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
+  if (loading) return <p className="status">Загружаем профиль…</p>;
+  if (error && !player) return <p className="status error">Не удалось загрузить: {error}</p>;
+
+  const { summary, rank, top_heroes: topHeroes } = player;
+
+  return (
+    <section className="player-page">
+      {/* ---------- Шапка профиля ---------- */}
+      <div className="player-head">
+        {player.avatar ? (
+          <img className="avatar avatar-lg" src={player.avatar} alt="" />
+        ) : (
+          <span className="avatar avatar-lg avatar-empty" />
+        )}
+
+        <div className="player-head-info">
+          <h1>{player.name}</h1>
+          <div className="player-meta">
+            {rank && (
+              <span className="rank" style={{ color: rank.color }}>
+                {rank.image && <img src={rank.image} alt="" width={28} height={28} />}
+                {rank.name} {rank.subrank}
+              </span>
+            )}
+            {player.profile_url && (
+              <a className="muted" href={player.profile_url} target="_blank" rel="noreferrer">
+                Профиль Steam ↗
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {summary.matches === 0 ? (
+        <p className="status">У этого игрока пока нет матчей в Deadlock.</p>
+      ) : (
+        <>
+          {/* ---------- Общая статистика ---------- */}
+          <div className="stat-grid">
+            <StatTile label="Матчей" value={summary.matches.toLocaleString("ru-RU")} />
+            <StatTile
+              label="Винрейт"
+              value={formatPercent(summary.win_rate)}
+              className={winRateClass(summary.win_rate)}
+            />
+            <StatTile label="KDA" value={summary.kda.toFixed(2)} />
+            <StatTile
+              label="Ср. K / D / A"
+              value={`${summary.avg_kills} / ${summary.avg_deaths} / ${summary.avg_assists}`}
+              className="compact"
+            />
+            <StatTile label="Игр за месяц" value={summary.last_30d_matches} />
+          </div>
+
+          {/* ---------- Любимые герои ---------- */}
+          <h2 className="section-title">Любимые герои</h2>
+          <div className="table-wrap">
+            <table className="stats-table">
+              <thead>
+                <tr>
+                  <th>Герой</th>
+                  <th className="num">Матчи</th>
+                  <th className="num">Винрейт</th>
+                  <th className="num">KDA</th>
+                </tr>
+              </thead>
+              <tbody>
+                {topHeroes.map((hero) => (
+                  <tr key={hero.hero_id}>
+                    <td>
+                      <div className="hero-cell">
+                        <HeroIcon name={hero.name} image={hero.image} />
+                        <span>{hero.name}</span>
+                      </div>
+                    </td>
+                    <td className="num">{hero.matches}</td>
+                    <td className={`num ${winRateClass(hero.win_rate)}`}>{formatPercent(hero.win_rate)}</td>
+                    <td className="num">{hero.kda.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* ---------- Матчи ---------- */}
+          <h2 className="section-title">
+            Последние матчи <span className="muted small">{matches.length} из {totalMatches}</span>
+          </h2>
+          <ul className="match-list">
+            {matches.map((match) => (
+              <MatchRow key={match.match_id} match={match} />
+            ))}
+          </ul>
+
+          {error && <p className="status error">{error}</p>}
+
+          {matches.length < totalMatches && (
+            <div className="load-more">
+              <button className="button button-ghost" onClick={loadMore} disabled={loadingMore}>
+                {loadingMore ? "Загружаем…" : "Показать ещё"}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { fetchHeroes, fetchHeroStats } from "../api.js";
 import HeroIcon from "../components/HeroIcon.jsx";
+import { formatPercent, winRateClass } from "../utils/format.js";
 
 
 const COLUMNS = [
-  { key: "winRate", label: "Винрейт", format: (v) => v.toFixed(1) + "%" },
-  { key: "pickRate", label: "Пикрейт", format: (v) => v.toFixed(1) + "%" },
+  { key: "winRate", label: "Винрейт", format: formatPercent },
+  { key: "pickRate", label: "Пикрейт", format: formatPercent },
   { key: "kda", label: "KDA", format: (v) => v.toFixed(2) },
   { key: "matches", label: "Матчи", format: (v) => v.toLocaleString("ru-RU") },
 ];
@@ -35,12 +36,6 @@ function buildRows(heroes, stats) {
     });
 }
 
-
-function winRateClass(winRate) {
-  if (winRate >= 52) return "good";
-  if (winRate <= 48) return "bad";
-  return "";
-}
 
 export default function Heroes() {
 

@@ -4,7 +4,9 @@ const DEADLOCK_API = "https://api.deadlock-api.com";
 async function getJson(url) {
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Сервер ответил ${response.status} на запрос ${url}`);
+    const body = await response.json().catch(() => null);
+    const detail = typeof body?.detail === "string" ? body.detail : null;
+    throw new Error(detail ?? `Сервер ответил ${response.status} на запрос ${url}`);
   }
   return response.json();
 }
@@ -18,4 +20,17 @@ export async function fetchHeroes() {
 
 export function fetchHeroStats() {
   return getJson(`${DEADLOCK_API}/v1/analytics/hero-stats`);
+}
+
+
+export function searchPlayers(query) {
+  return getJson(`/api/players/search?q=${encodeURIComponent(query)}`);
+}
+
+export function fetchPlayer(accountId) {
+  return getJson(`/api/players/${accountId}`);
+}
+
+export function fetchPlayerMatches(accountId, offset = 0, limit = 20) {
+  return getJson(`/api/players/${accountId}/matches?offset=${offset}&limit=${limit}`);
 }

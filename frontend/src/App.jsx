@@ -4,8 +4,8 @@ import Heroes from "./pages/Heroes.jsx";
 import Builds from "./pages/Builds.jsx";
 import Patches from "./pages/Patches.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import Player from "./pages/Player.jsx";
 
-// Вкладки в шапке. Добавить новую вкладку = добавить строку сюда и <Route> ниже.
 const TABS = [
   { to: "/", label: "Главная" },
   { to: "/heroes", label: "Герои" },
@@ -25,8 +25,6 @@ export default function App() {
 
           <nav className="tabs">
             {TABS.map((tab) => (
-              // NavLink — как Link, но сам добавляет класс "active" текущей вкладке.
-              // end — «активна только при точном совпадении», иначе "/" подсвечивалась бы всегда.
               <NavLink key={tab.to} to={tab.to} end={tab.to === "/"} className="tab">
                 {tab.label}
               </NavLink>
@@ -36,12 +34,12 @@ export default function App() {
       </header>
 
       <main className="container">
-        {/* Routes выбирает ОДИН Route, чей path совпал с адресом, и рисует его element */}
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/heroes" element={<Heroes />} />
           <Route path="/builds" element={<Builds />} />
           <Route path="/patches" element={<Patches />} />
+          <Route path="/player/:accountId" element={<Player />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

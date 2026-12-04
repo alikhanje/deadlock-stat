@@ -7,7 +7,6 @@ import "./index.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    {/* BrowserRouter следит за адресом в браузере и сообщает его всем компонентам внутри */}
     <BrowserRouter>
       <App />
     </BrowserRouter>

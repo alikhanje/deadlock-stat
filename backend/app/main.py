@@ -1,13 +1,25 @@
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from app import deadlock_client
+from app.routers import players
+
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    yield
+    await deadlock_client.close()
 
 
 app = FastAPI(
     title="Deadlock Stat API",
     description="Наш бэкенд: берёт данные из api.deadlock-api.com, кэширует и отдаёт фронтенду.",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 
@@ -17,6 +29,9 @@ app.add_middleware(
     allow_methods=["GET"],
     allow_headers=["*"],
 )
+
+
+app.include_router(players.router)
 
 
 
