@@ -1,11 +1,3 @@
-r"""
-Тесты для разбора ID. Запуск из папки backend:
-    .\.venv\Scripts\python -m pytest
-
-pytest сам находит функции, начинающиеся с test_, и запускает их.
-assert — «утверждаю, что это правда»; если нет, тест падает и показывает, что пошло не так.
-"""
-
 from app.steam_id import parse_player_query, steam64_to_account_id
 
 
@@ -34,7 +26,6 @@ def test_nickname_is_not_an_id():
 
 
 def test_vanity_url_is_not_an_id():
-    # Ссылки вида /id/<имя> без ключа Steam API не распознать — ищем как ник
     assert parse_player_query("https://steamcommunity.com/id/somebody/") is None
 
 

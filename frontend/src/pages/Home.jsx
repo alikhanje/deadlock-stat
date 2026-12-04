@@ -1,8 +1,6 @@
 import { Link } from "react-router-dom";
 import PlayerSearch from "../components/PlayerSearch.jsx";
 
-// Карточки-ссылки на разделы. <Link to="..."> — это «умная» ссылка React Router:
-// она меняет адрес и страницу без перезагрузки сайта (в отличие от обычного <a href>).
 const SECTIONS = [
   { to: "/heroes", title: "Герои", text: "Винрейт, пикрейт и KDA всех героев за 30 дней" },
   { to: "/builds", title: "Сборки", text: "Популярные сборки и предметы для каждого героя" },
