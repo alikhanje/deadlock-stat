@@ -5,6 +5,8 @@ import Builds from "./pages/Builds.jsx";
 import Patches from "./pages/Patches.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Player from "./pages/Player.jsx";
+import Match from "./pages/Match.jsx";
+import { InitialLoadProvider } from "./initialLoad.jsx";
 
 const TABS = [
   { to: "/", label: "Главная" },
@@ -15,8 +17,7 @@ const TABS = [
 
 export default function App() {
   return (
-    <>
-      {/* Шапка рисуется всегда, на любой странице */}
+    <InitialLoadProvider>
       <header className="site-header">
         <div className="container header-inner">
           <Link to="/" className="logo">
@@ -40,9 +41,10 @@ export default function App() {
           <Route path="/builds" element={<Builds />} />
           <Route path="/patches" element={<Patches />} />
           <Route path="/player/:accountId" element={<Player />} />
+          <Route path="/match/:matchId" element={<Match />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-    </>
+    </InitialLoadProvider>
   );
 }
