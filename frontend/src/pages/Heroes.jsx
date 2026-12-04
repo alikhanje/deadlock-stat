@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchHeroes, fetchHeroStats } from "../api.js";
 import HeroIcon from "../components/HeroIcon.jsx";
 import { formatPercent, winRateClass } from "../utils/format.js";
+import { useInitialLoad } from "../initialLoad.jsx";
 
 
 const COLUMNS = [
@@ -45,6 +46,7 @@ export default function Heroes() {
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState("winRate");
   const [sortDesc, setSortDesc] = useState(true);
+  useInitialLoad(loading); // если сайт открыли сразу на этой странице — заставка ждёт данные
 
 
 
