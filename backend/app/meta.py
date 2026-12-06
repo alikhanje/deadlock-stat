@@ -58,6 +58,42 @@ def rate_heroes(stats: list[dict]) -> list[dict]:
     return result
 
 
+def hero_table(stats: list[dict]) -> list[dict]:
+    """Строки для таблицы «Герои»: винрейт, пикрейт, KDA, матчи."""
+    rows = [s for s in stats if s.get("matches", 0) > 0]
+    total_games = sum(s["matches"] for s in rows) / 12  # в матче 12 игроков
+    return [
+        {
+            "hero_id": s["hero_id"],
+            "matches": s["matches"],
+            "win_rate": round(s["wins"] / s["matches"] * 100, 2),
+            "pick_rate": round(s["matches"] / total_games * 100, 2),
+            "kda": round((s.get("total_kills", 0) + s.get("total_assists", 0)) / max(s.get("total_deaths", 0), 1), 2),
+        }
+        for s in rows
+    ]
+
+
+def win_rate_changes(before: list[dict], after: list[dict], min_matches: int = 2000, limit: int = 6) -> list[dict]:
+    before_by_id = {s["hero_id"]: s for s in before}
+    changes = []
+    for s in after:
+        old = before_by_id.get(s["hero_id"])
+        if old is None or s.get("matches", 0) < min_matches or old.get("matches", 0) < min_matches:
+            continue
+        win_rate = s["wins"] / s["matches"] * 100
+        old_win_rate = old["wins"] / old["matches"] * 100
+        changes.append({
+            "hero_id": s["hero_id"],
+            "matches": s["matches"],
+            "win_rate": round(win_rate, 1),
+            "previous_win_rate": round(old_win_rate, 1),
+            "change": round(win_rate - old_win_rate, 1),
+        })
+    changes.sort(key=lambda h: h["change"], reverse=True)
+    return changes[:limit]
+
+
 def stage_for(buy_time_s: float) -> str:
     for key, _title, start, end in STAGES:
         if start <= buy_time_s < end:

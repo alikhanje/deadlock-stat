@@ -1,4 +1,12 @@
-from app.meta import build_item_stages, rate_heroes, smoothed_win_rate, stage_for, tier_for
+from app.meta import (
+    build_item_stages,
+    hero_table,
+    rate_heroes,
+    smoothed_win_rate,
+    stage_for,
+    tier_for,
+    win_rate_changes,
+)
 
 
 def hero(hero_id, matches, wins):
@@ -66,3 +74,26 @@ def test_stage_boundaries():
     assert stage_for(599) == "early"
     assert stage_for(600) == "mid"
     assert stage_for(1500) == "late"
+
+
+def test_win_rate_changes_sorted_by_gain_and_skips_small_samples():
+    before = [hero(1, 5000, 2500), hero(2, 5000, 2600), hero(3, 5000, 2400), hero(4, 100, 30)]
+    after = [hero(1, 4000, 2200), hero(2, 4000, 2000), hero(3, 4000, 2000), hero(4, 4000, 3000), hero(5, 4000, 3000)]
+    changes = win_rate_changes(before, after, min_matches=2000)
+    assert [c["hero_id"] for c in changes] == [1, 3, 2]
+    assert changes[0] == {"hero_id": 1, "matches": 4000, "win_rate": 55.0, "previous_win_rate": 50.0, "change": 5.0}
+    assert changes[2]["change"] == -2.0
+
+
+def test_win_rate_changes_limit():
+    stats = [hero(i, 3000, 1500) for i in range(10)]
+    assert len(win_rate_changes(stats, stats, min_matches=1, limit=6)) == 6
+
+
+def test_hero_table_pick_rate_counts_twelve_players_per_match():
+    rows = hero_table([hero(1, 100, 50), hero(2, 50, 30), hero(3, 1050, 500), hero(4, 0, 0)])
+    assert [r["hero_id"] for r in rows] == [1, 2, 3]  # герой без матчей пропущен
+    assert rows[0]["pick_rate"] == 100.0  # был в каждом матче
+    assert rows[1]["pick_rate"] == 50.0
+    assert rows[1]["win_rate"] == 60.0
+    assert rows[0]["kda"] == 4.0
