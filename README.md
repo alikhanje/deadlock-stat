@@ -1,23 +1,137 @@
 # Deadlock Stat
 
-Фан-сайт статистики Deadlock: профиль и матчи игрока, винрейт/пикрейт героев, сборки, патчноуты.
-Данные — из открытого API https://api.deadlock-api.com.
+Фан-сайт статистики Deadlock: профиль и матчи игрока, винрейт/пикрейт героев, мета и сборки, патчноуты.
+Данные — из открытого API https://api.deadlock-api.com. Ключи, регистрация и база данных не нужны.
 
-- `backend/` — Python, FastAPI (порт 8000)
-- `frontend/` — React + Vite (порт 5173)
+Проект из двух частей, и для работы сайта нужно запустить **обе**:
 
-## Запуск фронтенда
+- `backend/` — Python + FastAPI, порт **8000**. Ходит в Deadlock API, считает статистику и кэширует ответы.
+- `frontend/` — React + Vite, порт **5173**. Сам сайт, который открывается в браузере.
 
-```powershell
-cd frontend
-npm install        # только первый раз — скачивает React и Vite в node_modules
-npm run dev        # запустить dev-сервер
+---
+
+## Как запустить у себя
+
+### 1. Что нужно установить заранее
+
+| Программа | Версия | Где взять | Как проверить |
+|---|---|---|---|
+| Git | любая | https://git-scm.com/downloads | `git --version` |
+| Python | 3.11 или новее | https://www.python.org/downloads/ | `python --version` (Windows: `py --version`) |
+| Node.js | 22 LTS или новее (минимум 20.19) | https://nodejs.org/ | `node --version` |
+
+> **Windows:** при установке Python поставь галочку **«Add python.exe to PATH»**.
+> После установки всего перезапусти терминал, иначе команды могут не найтись.
+
+### 2. Скачать проект
+
+```bash
+git clone https://github.com/alikhanje/deadlock-stat.git
+cd deadlock-stat
 ```
 
-Открыть http://localhost:5173. Все страницы ходят в наш бэкенд (`/api/...` → порт 8000 через прокси Vite),
-поэтому бэкенд должен быть запущен в соседнем терминале. Адреса запросов — в `frontend/src/api.js`.
+### 3. Установить зависимости (один раз)
 
-## Страницы
+**Бэкенд** — создаём виртуальное окружение `.venv` (отдельная папка с библиотеками только для этого проекта) и ставим в него FastAPI и остальное:
+
+Windows (PowerShell):
+```powershell
+cd backend
+py -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+cd ..
+```
+
+macOS / Linux:
+```bash
+cd backend
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+cd ..
+```
+
+**Фронтенд** — npm скачает React и Vite в папку `node_modules`:
+
+```bash
+cd frontend
+npm install
+cd ..
+```
+
+### 4. Запустить
+
+Нужны **два терминала** (оба открыты в папке `deadlock-stat`). Не закрывай их, пока пользуешься сайтом.
+
+**Терминал 1 — бэкенд:**
+
+Windows:
+```powershell
+cd backend
+.\.venv\Scripts\python -m uvicorn app.main:app --reload
+```
+
+macOS / Linux:
+```bash
+cd backend
+.venv/bin/python -m uvicorn app.main:app --reload
+```
+
+Бэкенд запустился, если в конце видно `Application startup complete.`
+
+**Терминал 2 — фронтенд:**
+
+```bash
+cd frontend
+npm run dev
+```
+
+### 5. Открыть сайт
+
+Открой в браузере **http://localhost:5173**.
+
+Что попробовать:
+- найти игрока по нику Steam, SteamID или ссылке на профиль Steam (поле на главной);
+- вкладка **«Сборки»** — тир-лист героев, клик по герою покажет предметы и последние игры;
+- вкладка **«Патчи»** — последний патч и архив.
+
+Остановить серверы — `Ctrl + C` в каждом терминале. В следующий раз шаги 1–3 не нужны, только шаг 4.
+
+---
+
+## Если что-то не работает
+
+| Что видишь | Что делать |
+|---|---|
+| `py`, `python`, `node` или `npm` «не является командой» / `command not found` | Программа не установлена или терминал открыт до установки. Перезапусти терминал; для Python на Windows переустанови с галочкой «Add to PATH». |
+| На сайте ошибка 500 или «Не удалось загрузить», в терминале фронтенда `ECONNREFUSED` | Не запущен бэкенд. Запусти его в отдельном терминале (шаг 4). |
+| «Deadlock API перегружен, попробуй через минуту» | Внешний API временно не отвечает. Подожди минуту и обнови страницу. |
+| Первая загрузка страницы идёт несколько секунд | Это нормально: бэкенд впервые скачивает статистику. Потом ответы берутся из кэша и приходят мгновенно. |
+| `address already in use` / порт 8000 или 5173 занят | Сервер уже запущен в другом окне. Закрой его (`Ctrl + C`) или используй уже запущенный. |
+| `npm install` ругается на версию Node | Обнови Node.js до версии из таблицы в шаге 1. |
+
+---
+
+## Для разработки
+
+Интерактивная документация API (можно вызывать эндпоинты прямо из браузера): http://localhost:8000/docs
+
+Тесты бэкенда:
+
+Windows:
+```powershell
+cd backend
+.\.venv\Scripts\python -m pytest
+```
+
+macOS / Linux:
+```bash
+cd backend
+.venv/bin/python -m pytest
+```
+
+Сборка фронтенда для продакшена: `npm run build` в папке `frontend` (результат — в `frontend/dist`).
+
+### Страницы
 
 | Адрес | Что показывает |
 |---|---|
@@ -29,7 +143,7 @@ npm run dev        # запустить dev-сервер
 | `/player/<id>` | Профиль игрока: ранг, статистика, любимые герои, матчи |
 | `/match/<id>` | Матч: обе команды, K/D/A, урон, предметы |
 
-## Эндпоинты бэкенда
+### Эндпоинты бэкенда
 
 | Эндпоинт | Описание |
 |---|---|
@@ -45,28 +159,3 @@ npm run dev        # запустить dev-сервер
 | `GET /api/builds/heroes/{slug}/matches` | Последние игры на герое на высоких рангах |
 | `GET /api/patches` | Все патчи (текст разобран в безопасные блоки, тип `major`/`minor`) |
 | `GET /api/patches/latest` | Последний патч без текста |
-
-## Запуск бэкенда
-
-```powershell
-cd backend
-.\.venv\Scripts\Activate.ps1      # активировать виртуальное окружение
-uvicorn app.main:app --reload     # запустить сервер
-```
-
-Открыть http://localhost:8000/docs — там интерактивная документация всех эндпоинтов.
-
-Тесты:
-
-```powershell
-cd backend
-.\.venv\Scripts\python -m pytest
-```
-
-Первая установка (если `.venv` ещё нет):
-
-```powershell
-cd backend
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
