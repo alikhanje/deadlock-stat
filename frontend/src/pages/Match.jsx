@@ -5,21 +5,7 @@ import HeroIcon from "../components/HeroIcon.jsx";
 import { formatDuration, formatSouls } from "../utils/format.js";
 import { useInitialLoad } from "../initialLoad.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
-
-
-function ItemIcon({ item }) {
-  return (
-    <img
-      className={`item-icon slot-${item.slot}`}
-      src={item.image}
-      alt={item.name}
-      title={item.name} // всплывающая подсказка с названием при наведении
-      width={32}
-      height={32}
-      loading="lazy"
-    />
-  );
-}
+import ItemIcon from "../components/ItemIcon.jsx";
 
 function TeamTable({ team, highlightId }) {
   return (
