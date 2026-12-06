@@ -44,7 +44,8 @@ async def get_heroes_map() -> dict[int, dict]:
         hero["id"]: {
             "name": hero["name"],
             "image": hero["images"].get("icon_image_small_webp") or hero["images"].get("icon_image_small"),
-            "card": hero["images"].get("icon_hero_card_webp") or hero["images"].get("icon_hero_card"),
+            # PNG без потерь качества — WebP-версия сжата и на крупных карточках заметно мыльнее
+            "card": hero["images"].get("icon_hero_card") or hero["images"].get("icon_hero_card_webp"),
             "slug": hero_slug(hero["name"]),
             "color": (hero.get("colors") or {}).get("ui"),
             "background": hero["images"].get("background_image_webp") or hero["images"].get("background_image"),
