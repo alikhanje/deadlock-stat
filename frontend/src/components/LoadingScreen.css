@@ -43,6 +43,14 @@
   width: 72px;
 }
 
+.loading-eye.compact {
+  min-height: 160px;
+}
+
+.loading-eye.compact .loading-logo {
+  width: 48px;
+}
+
 @keyframes loading-spin {
   from {
     transform: rotate(0deg);

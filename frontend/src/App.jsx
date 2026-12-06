@@ -6,6 +6,7 @@ import Patches from "./pages/Patches.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Player from "./pages/Player.jsx";
 import Match from "./pages/Match.jsx";
+import BuildHero from "./pages/BuildHero.jsx";
 import { InitialLoadProvider } from "./initialLoad.jsx";
 
 const TABS = [
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/heroes" element={<Heroes />} />
           <Route path="/builds" element={<Builds />} />
+          <Route path="/builds/:heroSlug" element={<BuildHero />} />
           <Route path="/patches" element={<Patches />} />
           <Route path="/player/:accountId" element={<Player />} />
           <Route path="/match/:matchId" element={<Match />} />

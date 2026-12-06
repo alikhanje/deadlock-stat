@@ -810,7 +810,10 @@ a.match-row {
 .player-page .stat-tile,
 .player-page .signature,
 .player-page .table-wrap,
-.player-page .match-row {
+.player-page .match-row,
+.hero-page .signature,
+.hero-page .item-stage,
+.hero-page .recent-match {
   background: rgba(17, 19, 21, 0.82);
   backdrop-filter: blur(6px);
 }
@@ -916,5 +919,307 @@ a.match-row {
 
   .signature-stats .stat-value {
     font-size: 20px;
+  }
+}
+
+
+/* ---------- Сборки: мета героев ---------- */
+.tier-s { --tier-color: var(--accent); }
+.tier-a { --tier-color: var(--weapon); }
+.tier-b { --tier-color: var(--beige); }
+.tier-c { --tier-color: #8a8f96; }
+.tier-d { --tier-color: var(--bad); }
+
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  border: 1px solid var(--tier-color);
+  border-radius: var(--radius);
+  font-family: var(--font-label);
+  overflow: hidden;
+}
+
+.tier-letter {
+  padding: 2px 9px;
+  background: var(--tier-color);
+  color: var(--bg);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.tier-rating {
+  padding: 2px 9px;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-max {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.top-heroes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 36px;
+}
+
+.top-hero {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.top-hero:hover {
+  border-color: rgb(var(--hero-rgb));
+  transform: translateY(-2px);
+}
+
+.top-hero-art {
+  position: relative;
+  aspect-ratio: 280 / 300;
+  background: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, rgb(var(--hero-rgb)) 55%, #fff) 0 32%,
+    rgb(var(--hero-rgb)) 33% 50%,
+    color-mix(in srgb, rgb(var(--hero-rgb)) 25%, #111) 51%
+  );
+}
+
+.top-hero-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  mix-blend-mode: multiply;
+}
+
+.top-hero-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 14px;
+}
+
+.top-hero-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.tier-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 40px;
+}
+
+.tier-row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.tier-row-letter {
+  display: grid;
+  place-items: center;
+  background: var(--tier-color);
+  color: var(--bg);
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.tier-row-heroes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 6px;
+  padding: 8px;
+}
+
+.hero-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--font-label);
+}
+
+.hero-chip:hover {
+  background: var(--surface-hover);
+}
+
+.hero-chip-text {
+  min-width: 0;
+}
+
+.hero-chip-name {
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-chip-rating {
+  color: var(--tier-color);
+  font-weight: 600;
+}
+
+/* ---------- Сборки: страница героя ---------- */
+.back-link {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-family: var(--font-label);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--text);
+}
+
+.item-stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-bottom: 36px;
+}
+
+.item-stage {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.item-stage-title {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-family: var(--font-label);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.item-stage-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-stat {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.item-stat-body {
+  min-width: 0;
+}
+
+.item-stat-name {
+  margin-bottom: 4px;
+  font-family: var(--font-label);
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-stat .share-bar {
+  margin-bottom: 0;
+}
+
+.item-stat-nums {
+  font-family: var(--font-label);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.recent-match {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.8fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 10px 14px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--font-label);
+}
+
+.recent-match.win {
+  border-left-color: var(--good);
+}
+
+.recent-match.loss {
+  border-left-color: var(--bad);
+}
+
+.hero-page .recent-match:hover {
+  background: rgba(27, 30, 33, 0.9);
+}
+
+.recent-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.recent-player-text {
+  min-width: 0;
+}
+
+.recent-player-name {
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-match .item-list {
+  width: 190px;
+}
+
+@media (max-width: 760px) {
+  .recent-match {
+    grid-template-columns: 1fr auto;
+  }
+
+  .recent-rank {
+    display: none;
+  }
+
+  .recent-match .item-list {
+    grid-column: 1 / -1;
+    width: auto;
   }
 }
