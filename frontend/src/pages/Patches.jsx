@@ -3,22 +3,15 @@ import { fetchPatches } from "../api.js";
 import LoadingEye from "../components/LoadingEye.jsx";
 import PatchContent from "../components/PatchContent.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
-import { formatDate } from "../utils/format.js";
+import PatchKind from "../components/PatchKind.jsx";
+import { daysAgo, formatDate } from "../utils/format.js";
 
-// Сколько дней прошло с выхода патча: «сегодня», «вчера», «12 дн. назад»
-function daysAgo(isoDate) {
-  const days = Math.floor((Date.now() - Date.parse(isoDate)) / 86400000);
-  if (days <= 0) return "сегодня";
-  if (days === 1) return "вчера";
-  return `${days} дн. назад`;
-}
-
-// Дата патча, сколько дней назад вышел и ссылка на оригинал (Steam или форум)
 function PatchMeta({ patch }) {
   return (
     <div className="patch-meta">
       <time dateTime={patch.date}>{formatDate(patch.date)}</time>
-      <span className="muted"> · {daysAgo(patch.date)}</span>
+      <span className="muted"> · {daysAgo(patch.date)} · </span>
+      <PatchKind kind={patch.kind} />
       {patch.link && (
         <>
           <span className="muted"> · </span>
@@ -35,7 +28,6 @@ export default function Patches() {
   const [patches, setPatches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  // id открытого прошлого патча (null — все свёрнуты)
   const [openId, setOpenId] = useState(null);
   useInitialLoad(loading);
 
@@ -54,11 +46,9 @@ export default function Patches() {
   if (error) return <p className="status error">Не удалось загрузить: {error}</p>;
   if (patches.length === 0) return <p className="status">Патчей пока нет.</p>;
 
-  // Сервер отдаёт патчи от новых к старым: первый — последний вышедший
   const [latest, ...older] = patches;
 
   function toggle(id) {
-    // Нажали на открытый — закрываем, на другой — открываем его
     setOpenId(openId === id ? null : id);
   }
 
@@ -92,7 +82,6 @@ export default function Patches() {
                   ▾
                 </span>
               </button>
-              {/* Текст рисуем, только когда патч раскрыт: так страница не держит в себе 30 огромных патчей */}
               {isOpen && (
                 <div className="patch-body">
                   <PatchMeta patch={patch} />

@@ -18,9 +18,21 @@ export function formatSouls(value) {
   return value >= 1000 ? (value / 1000).toFixed(1) + "k" : String(value);
 }
 
-// "2026-11-30T15:23:43Z" -> "30 ноября 2026 г."
 export function formatDate(isoDate) {
   return new Date(isoDate).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+}
+
+
+export function daysAgo(isoDate) {
+  const days = Math.floor((Date.now() - Date.parse(isoDate)) / 86400000);
+  if (days <= 0) return "сегодня";
+  if (days === 1) return "вчера";
+  return `${days} дн. назад`;
+}
+
+export function formatChange(value) {
+  const sign = value > 0 ? "+" : value < 0 ? "−" : "";
+  return sign + Math.abs(value).toFixed(1) + "%";
 }
 
 export function timeAgo(unixSeconds) {

@@ -160,37 +160,138 @@ h3 {
   cursor: not-allowed;
 }
 
-.card-grid {
+.home-section {
+  margin-bottom: 44px;
+}
+
+.home-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.home-section-head h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.home-section-head p {
+  margin: 4px 0 0;
+}
+
+.home-section-link {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-family: var(--font-label);
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.home-section-link:hover {
+  text-decoration: underline;
+}
+
+
+.rising-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+}
+
+.rising-hero .top-hero-info {
+  gap: 4px;
+  padding: 10px 12px 12px;
+}
+
+.rising-hero .top-hero-name {
+  font-size: 14px;
+}
+
+.rising-change {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.rising-now {
+  color: var(--text);
+}
+
+.home .recent-match:hover {
+  background: var(--surface-hover);
+}
+
+@media (max-width: 760px) {
+  .rising-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .rising-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .home-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+/* Полоска «Последний патч» внизу главной */
+.patch-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
   margin-bottom: 40px;
-}
-
-.card {
-  display: block;
-  padding: 20px;
+  padding: 18px 22px;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
+  border-left: 4px solid var(--beige);
   border-radius: var(--radius);
   background: var(--surface);
-  color: var(--text);
+  color: inherit;
   text-decoration: none;
-  transition: background 0.15s, transform 0.15s;
+  transition: background 0.15s;
 }
 
-.card:hover {
+.patch-strip.major {
+  border-left-color: var(--accent);
+}
+
+.patch-strip:hover {
   background: var(--surface-hover);
-  transform: translateY(-2px);
 }
 
-.card h2 {
-  margin: 0 0 6px;
-  font-size: 18px;
+.patch-strip-title {
+  margin: 4px 0;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 2.6vw, 20px);
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
-.card p {
-  margin: 0;
+.patch-strip-meta {
+  font-family: var(--font-label);
+  font-size: 15px;
+}
+
+.patch-strip-meta time {
+  color: var(--beige);
+  font-weight: 600;
+}
+
+.patch-strip-arrow {
+  color: var(--accent);
+  font-size: 26px;
+  transition: transform 0.15s;
+}
+
+.patch-strip:hover .patch-strip-arrow {
+  transform: translateX(4px);
 }
 
 .button {
@@ -617,6 +718,35 @@ h3 {
   font-family: var(--font-label);
   font-size: 17px;
   font-weight: 500;
+}
+
+/* Герой в таблице — ссылка на страницу его сборки */
+.hero-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hero-link:hover span,
+.hero-name-link:hover {
+  color: var(--accent);
+}
+
+.hero-name-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.signature-link {
+  display: inline-block;
+  margin-top: 14px;
+  color: var(--accent);
+  font-family: var(--font-label);
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.signature-link:hover {
+  text-decoration: underline;
 }
 
 .hero-icon {
@@ -1264,6 +1394,29 @@ a.match-row {
 
 .patch-meta a:hover {
   text-decoration: underline;
+}
+
+/* Плашка типа патча: крупный — оранжевая, минорный — спокойная бежевая */
+.patch-kind {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
+.patch-kind.major {
+  color: var(--accent);
+  background: rgba(221, 102, 56, 0.12);
+}
+
+.patch-kind.minor {
+  color: var(--beige);
 }
 
 /* Текст патча */
