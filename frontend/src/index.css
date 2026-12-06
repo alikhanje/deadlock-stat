@@ -1223,3 +1223,168 @@ a.match-row {
     width: auto;
   }
 }
+
+/* ---------- Патчи ---------- */
+.patch {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.latest-patch {
+  margin-bottom: 36px;
+  padding: 22px 26px;
+  border-left: 4px solid var(--accent);
+}
+
+.patch-title {
+  margin: 6px 0 4px;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3.5vw, 30px);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.patch-meta {
+  margin-bottom: 18px;
+  font-family: var(--font-label);
+  font-size: 16px;
+}
+
+.patch-meta time {
+  color: var(--beige);
+  font-weight: 600;
+}
+
+.patch-meta a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.patch-meta a:hover {
+  text-decoration: underline;
+}
+
+/* Текст патча */
+.patch-content {
+  max-width: 820px;
+  line-height: 1.6;
+}
+
+.patch-content h3 {
+  margin: 22px 0 8px;
+  color: var(--accent);
+  font-family: var(--font-label);
+  font-size: 17px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.patch-content h3:first-child {
+  margin-top: 0;
+}
+
+.patch-content p {
+  margin: 0 0 10px;
+}
+
+.patch-content ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+.patch-content li {
+  margin-bottom: 4px;
+}
+
+.patch-content li::marker {
+  color: var(--accent);
+}
+
+.patch-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 8px 0 16px;
+  border-radius: var(--radius);
+}
+
+/* Список прошлых патчей: строка-кнопка, по нажатию раскрывается текст */
+.patch-list {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+.patch-toggle {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 18px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.patch-toggle:hover {
+  background: var(--surface-hover);
+}
+
+.patch-toggle-title {
+  font-family: var(--font-label);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.patch-toggle-date {
+  color: var(--muted);
+  font-family: var(--font-label);
+  white-space: nowrap;
+}
+
+.patch-toggle-arrow {
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+
+.patch.open {
+  border-color: var(--accent);
+}
+
+.patch.open .patch-toggle-arrow {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+
+.patch-body {
+  padding: 4px 18px 18px;
+  border-top: 1px solid var(--border);
+}
+
+.patch-body .patch-meta {
+  margin: 12px 0 14px;
+}
+
+@media (max-width: 640px) {
+  .latest-patch {
+    padding: 16px 18px;
+  }
+
+  .patch-toggle {
+    grid-template-columns: 1fr auto;
+  }
+
+  .patch-toggle-date {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}

@@ -47,6 +47,10 @@ export function fetchHeroBuildMatches(slug) {
   return getJson(`/api/builds/heroes/${slug}/matches`);
 }
 
+export function fetchPatches() {
+  return getJson("/api/patches");
+}
+
 export function fetchPlayerMatches(accountId, offset = 0, limit = 20) {
   return getJson(`/api/players/${accountId}/matches?offset=${offset}&limit=${limit}`);
 }
