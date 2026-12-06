@@ -1,59 +1,40 @@
 import { useEffect, useState } from "react";
-import { fetchHeroes, fetchHeroStats } from "../api.js";
+import { Link } from "react-router-dom";
+import { fetchHeroes } from "../api.js";
 import HeroIcon from "../components/HeroIcon.jsx";
 import { formatPercent, winRateClass } from "../utils/format.js";
 import { useInitialLoad } from "../initialLoad.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
 
 
+// key — имя поля в ответе бэкенда (/api/heroes)
 const COLUMNS = [
-  { key: "winRate", label: "Винрейт", format: formatPercent },
-  { key: "pickRate", label: "Пикрейт", format: formatPercent },
+  { key: "win_rate", label: "Винрейт", format: formatPercent },
+  { key: "pick_rate", label: "Пикрейт", format: formatPercent },
   { key: "kda", label: "KDA", format: (v) => v.toFixed(2) },
   { key: "matches", label: "Матчи", format: (v) => v.toLocaleString("ru-RU") },
 ];
 
 
-function buildRows(heroes, stats) {
-
-  const totalPicks = stats.reduce((sum, s) => sum + s.matches, 0);
-  const totalMatches = totalPicks / 12;
-
-
-  const statsById = new Map(stats.map((s) => [s.hero_id, s]));
-
-  return heroes
-    .filter((hero) => statsById.has(hero.id))
-    .map((hero) => {
-      const s = statsById.get(hero.id);
-      return {
-        id: hero.id,
-        name: hero.name,
-        image: hero.images.icon_image_small_webp ?? hero.images.icon_image_small,
-        winRate: (s.wins / s.matches) * 100,
-        pickRate: (s.matches / totalMatches) * 100,
-        kda: (s.total_kills + s.total_assists) / Math.max(s.total_deaths, 1),
-        matches: s.matches,
-      };
-    });
-}
-
-
 export default function Heroes() {
 
   const [rows, setRows] = useState([]);
+  const [days, setDays] = useState(30);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
-  const [sortKey, setSortKey] = useState("winRate");
+  const [sortKey, setSortKey] = useState("win_rate");
   const [sortDesc, setSortDesc] = useState(true);
   useInitialLoad(loading); // если сайт открыли сразу на этой странице — заставка ждёт данные
 
 
-
+  // Винрейт, пикрейт и KDA теперь считает бэкенд — фронтенду остаётся только показать таблицу
   useEffect(() => {
-    Promise.all([fetchHeroes(), fetchHeroStats()]) // два запроса параллельно
-      .then(([heroes, stats]) => setRows(buildRows(heroes, stats)))
+    fetchHeroes()
+      .then((data) => {
+        setRows(data.heroes);
+        setDays(data.days);
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
@@ -79,7 +60,9 @@ export default function Heroes() {
     <section>
       <div className="page-head">
         <h1>Герои</h1>
-        <p className="muted">Статистика за последние 30 дней · кликни по колонке для сортировки</p>
+        <p className="muted">
+          Статистика за последние {days} дней, все ранги · кликни по колонке для сортировки, по герою — откроется его сборка
+        </p>
       </div>
 
 
@@ -112,18 +95,18 @@ export default function Heroes() {
           <tbody>
 
             {visibleRows.map((row, index) => (
-              <tr key={row.id}>
+              <tr key={row.hero_id}>
                 <td className="num muted">{index + 1}</td>
                 <td>
-                  <div className="hero-cell">
+                  <Link to={`/builds/${row.slug}`} className="hero-cell hero-link">
                     <HeroIcon name={row.name} image={row.image} />
                     <span>{row.name}</span>
-                  </div>
+                  </Link>
                 </td>
                 {COLUMNS.map((col) => (
                   <td
                     key={col.key}
-                    className={"num " + (col.key === "winRate" ? winRateClass(row.winRate) : "")}
+                    className={"num " + (col.key === "win_rate" ? winRateClass(row.win_rate) : "")}
                   >
                     {col.format(row[col.key])}
                   </td>

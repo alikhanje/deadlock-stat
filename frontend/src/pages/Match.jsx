@@ -37,7 +37,6 @@ function TeamTable({ team, highlightId }) {
                   <div className="hero-cell">
                     <HeroIcon name={p.hero_name} image={p.hero_image} size={36} />
                     <div className="player-cell">
-                      {/* Ник — ссылка на профиль игрока */}
                       {p.account_id ? (
                         <Link to={`/player/${p.account_id}`} className="player-link">
                           {p.name}
@@ -46,7 +45,14 @@ function TeamTable({ team, highlightId }) {
                         <span>{p.name}</span>
                       )}
                       <span className="muted small">
-                        {p.hero_name} · ур. {p.level}
+                        {p.hero_slug ? (
+                          <Link to={`/builds/${p.hero_slug}`} className="hero-name-link">
+                            {p.hero_name}
+                          </Link>
+                        ) : (
+                          p.hero_name
+                        )}{" "}
+                        · ур. {p.level}
                       </span>
                     </div>
                   </div>
@@ -75,14 +81,13 @@ function TeamTable({ team, highlightId }) {
 
 export default function Match() {
   const { matchId } = useParams();
-  // useSearchParams читает часть адреса после "?": /match/123?player=456
   const [searchParams] = useSearchParams();
   const highlightId = Number(searchParams.get("player")) || null;
 
   const [match, setMatch] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  useInitialLoad(loading); // если сайт открыли сразу на этой странице — заставка ждёт данные
+  useInitialLoad(loading);
 
   useEffect(() => {
     let cancelled = false;

@@ -1,6 +1,3 @@
-const DEADLOCK_API = "https://api.deadlock-api.com";
-
-
 async function getJson(url) {
   const response = await fetch(url);
   if (!response.ok) {
@@ -12,16 +9,22 @@ async function getJson(url) {
 }
 
 
-export async function fetchHeroes() {
-  const heroes = await getJson(`${DEADLOCK_API}/v1/assets/heroes?only_active=true`);
-  return heroes.filter((hero) => hero.player_selectable && !hero.disabled && !hero.in_development);
+
+export function fetchHeroes() {
+  return getJson("/api/heroes");
 }
 
-
-export function fetchHeroStats() {
-  return getJson(`${DEADLOCK_API}/v1/analytics/hero-stats`);
+export function fetchRisingHeroes() {
+  return getJson("/api/heroes/rising");
 }
 
+export function fetchRecentBuilds(limit = 5) {
+  return getJson(`/api/builds/recent?limit=${limit}`);
+}
+
+export function fetchLatestPatch() {
+  return getJson("/api/patches/latest");
+}
 
 export function searchPlayers(query) {
   return getJson(`/api/players/search?q=${encodeURIComponent(query)}`);

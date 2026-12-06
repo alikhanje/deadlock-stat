@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { fetchPlayer, fetchPlayerMatches } from "../api.js";
 import HeroIcon from "../components/HeroIcon.jsx";
 import MatchRow from "../components/MatchRow.jsx";
@@ -142,10 +142,10 @@ export default function Player() {
                 {topHeroes.map((hero) => (
                   <tr key={hero.hero_id}>
                     <td>
-                      <div className="hero-cell">
+                      <Link to={`/builds/${hero.slug}`} className="hero-cell hero-link">
                         <HeroIcon name={hero.name} image={hero.image} />
                         <span>{hero.name}</span>
-                      </div>
+                      </Link>
                     </td>
                     <td className="num">{hero.matches}</td>
                     <td className={`num ${winRateClass(hero.win_rate)}`}>{formatPercent(hero.win_rate)}</td>

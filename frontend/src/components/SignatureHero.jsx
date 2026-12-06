@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { formatPercent, winRateClass } from "../utils/format.js";
 
 export default function SignatureHero({ hero }) {
@@ -33,6 +34,12 @@ export default function SignatureHero({ hero }) {
           </div>
           <div className="muted small">{formatPercent(hero.share)} всех матчей игрока</div>
         </div>
+
+        {hero.slug && (
+          <Link to={`/builds/${hero.slug}`} className="signature-link">
+            Сборки на {hero.name} →
+          </Link>
+        )}
       </div>
     </div>
   );
