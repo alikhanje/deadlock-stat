@@ -3,7 +3,7 @@ import re
 import time
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from app import deadlock_client as api
 from app.meta import build_item_stages, rate_heroes
@@ -80,36 +80,18 @@ async def hero_build(slug: str):
     }
 
 
-@router.get("/heroes/{slug}/matches")
-async def hero_recent_matches(slug: str):
-    heroes = await api.get_heroes_map()
-    hero_id = next((hero_id for hero_id, h in heroes.items() if h["slug"] == slug), None)
-    if hero_id is None:
-        raise HTTPException(404, "Герой не найден")
+MATCH_PARAMS = {
+    "min_average_badge": MIN_BADGE,
+    "order_by": "match_id",
+    "order_direction": "desc",
+    "include_player_info": "true",
+    "include_player_items": "true",
+    "include_player_kda": "true",
+}
 
-    params = {
-        "hero_ids": hero_id,
-        "min_average_badge": MIN_BADGE,
-        "min_unix_timestamp": since(META_DAYS),
-        "order_by": "match_id",
-        "order_direction": "desc",
-        "limit": MATCHES_LIMIT,
-        "include_player_info": "true",
-        "include_player_items": "true",
-        "include_player_kda": "true",
-    }
-    matches, items_map, ranks_map = await asyncio.gather(
-        api.get_json("/v1/matches/metadata", params, ttl=300, timeout=60),
-        api.get_items_map(),
-        api.get_ranks_map(),
-    )
 
-    # Из каждого матча берём одного игрока — того, кто играл на этом герое
-    picked = []
-    for match in matches:
-        player = next((p for p in match.get("players", []) if p.get("hero_id") == hero_id), None)
-        if player:
-            picked.append((match, player))
+async def describe_players(picked: list[tuple[dict, dict]]) -> list[dict]:
+    items_map, ranks_map, heroes = await asyncio.gather(api.get_items_map(), api.get_ranks_map(), api.get_heroes_map())
 
     account_ids = ",".join(str(p["account_id"]) for _, p in picked if p.get("account_id"))
     profiles = await optional(api.get_json("/v1/players/steam", {"account_ids": account_ids}, ttl=600), []) if account_ids else []
@@ -119,13 +101,14 @@ async def hero_recent_matches(slug: str):
     for match, p in picked:
         badge = match.get("average_badge") or 0
         steam = names.get(p.get("account_id"), {})
+        hero = heroes.get(p.get("hero_id"))
         items.append({
             "match_id": match["match_id"],
             "start_time": to_unix(match.get("start_time")),
             "duration_s": match.get("duration_s"),
             "won": team_number(p.get("team")) == team_number(match.get("winning_team")),
-            # средний ранг матча: 103 -> тир 10 (Ascendant), подранг 3
             "rank": build_rank({"rank": badge // 10, "subrank": badge % 10}, ranks_map) if badge else None,
+            "hero": hero_info(hero) if hero else None,
             "account_id": p.get("account_id"),
             "name": steam.get("personaname") or "Скрытый игрок",
             "avatar": steam.get("avatar"),
@@ -135,5 +118,37 @@ async def hero_recent_matches(slug: str):
             "net_worth": p.get("net_worth", 0),
             "items": final_items(p, items_map),
         })
+    return items
 
-    return {"rank": MIN_RANK_NAME, "items": items}
+
+@router.get("/recent")
+async def recent_builds(limit: int = Query(5, ge=1, le=10)):
+    params = {**MATCH_PARAMS, "min_unix_timestamp": since(1), "limit": limit}
+    matches = await api.get_json("/v1/matches/metadata", params, ttl=300, timeout=60)
+
+    picked = []
+    for match in matches:
+        players = [p for p in match.get("players", []) if p.get("items")]
+        if players:
+            picked.append((match, max(players, key=lambda p: p.get("net_worth", 0))))
+
+    return {"rank": MIN_RANK_NAME, "items": await describe_players(picked)}
+
+
+@router.get("/heroes/{slug}/matches")
+async def hero_recent_matches(slug: str):
+    heroes = await api.get_heroes_map()
+    hero_id = next((hero_id for hero_id, h in heroes.items() if h["slug"] == slug), None)
+    if hero_id is None:
+        raise HTTPException(404, "Герой не найден")
+
+    params = {**MATCH_PARAMS, "hero_ids": hero_id, "min_unix_timestamp": since(META_DAYS), "limit": MATCHES_LIMIT}
+    matches = await api.get_json("/v1/matches/metadata", params, ttl=300, timeout=60)
+
+    picked = []
+    for match in matches:
+        player = next((p for p in match.get("players", []) if p.get("hero_id") == hero_id), None)
+        if player:
+            picked.append((match, player))
+
+    return {"rank": MIN_RANK_NAME, "items": await describe_players(picked)}

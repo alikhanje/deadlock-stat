@@ -65,6 +65,7 @@ async def get_match(match_id: int):
             "hero_id": p["hero_id"],
             "hero_name": hero.get("name", f"Герой {p['hero_id']}"),
             "hero_image": hero.get("image"),
+            "hero_slug": hero.get("slug"),
             "level": p.get("level"),
             "kills": p.get("kills", 0),
             "deaths": p.get("deaths", 0),

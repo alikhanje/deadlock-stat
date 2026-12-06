@@ -101,6 +101,7 @@ def build_top_heroes(history: list[dict], heroes: dict, limit: int = 5) -> list[
             "hero_id": hero_id,
             "name": heroes.get(hero_id, {}).get("name", f"Герой {hero_id}"),
             "image": heroes.get(hero_id, {}).get("image"),
+            "slug": heroes.get(hero_id, {}).get("slug"),
             "matches": s["matches"],
             "win_rate": round(s["wins"] / s["matches"] * 100, 1),
             "kda": kda(s["kills"], s["deaths"], s["assists"]),
@@ -120,7 +121,7 @@ def build_signature_hero(top_heroes: list[dict], heroes: dict, total_matches: in
         "slug": hero.get("slug"),
         "color": hero.get("color"),
         "background": hero.get("background"),
-        "share": round(best["matches"] / total_matches * 100, 1),  # доля от всех матчей игрока
+        "share": round(best["matches"] / total_matches * 100, 1),
     }
 
 
