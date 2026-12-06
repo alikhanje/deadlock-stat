@@ -11,14 +11,14 @@ BASE_URL = "https://api.deadlock-api.com"
 client = httpx.AsyncClient(base_url=BASE_URL, timeout=15)
 
 
-async def get_json(path: str, params: dict | None = None, ttl: float = 60):
+async def get_json(path: str, params: dict | None = None, ttl: float = 60, timeout: float | None = None):
     key = path + "?" + str(sorted((params or {}).items()))
     cached = cache.get(key)
     if cached is not None:
         return cached
 
     try:
-        response = await client.get(path, params=params)
+        response = await client.get(path, params=params, timeout=timeout or client.timeout)
     except httpx.HTTPError:
         raise HTTPException(503, "Не удалось связаться с Deadlock API, попробуй позже")
 

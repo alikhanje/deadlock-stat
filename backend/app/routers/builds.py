@@ -1,0 +1,139 @@
+import asyncio
+import re
+import time
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, HTTPException
+
+from app import deadlock_client as api
+from app.meta import build_item_stages, rate_heroes
+from app.routers.matches import final_items
+from app.routers.players import build_rank, optional
+
+router = APIRouter(prefix="/api/builds", tags=["builds"])
+
+MIN_BADGE = 101
+MIN_RANK_NAME = "Ascendant+"
+META_DAYS = 7
+MATCHES_LIMIT = 10
+
+
+def since(days: int) -> int:
+    now = int(time.time())
+    return now // 3600 * 3600 - days * 86400
+
+
+def analytics_params() -> dict:
+    return {"min_average_badge": MIN_BADGE, "min_unix_timestamp": since(META_DAYS)}
+
+
+def hero_info(hero: dict) -> dict:
+    keys = ("name", "slug", "image", "card", "color", "background")
+    return {key: hero.get(key) for key in keys}
+
+
+def team_number(value) -> int | None:
+    if isinstance(value, int):
+        return value
+    digits = re.sub(r"\D", "", str(value or ""))
+    return int(digits) if digits else None
+
+
+def to_unix(value) -> int | None:
+    if isinstance(value, (int, float)):
+        return int(value)
+    if isinstance(value, str):
+        return int(datetime.strptime(value, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp())
+    return None
+
+
+async def get_meta() -> list[dict]:
+    stats, heroes = await asyncio.gather(
+        api.get_json("/v1/analytics/hero-stats", analytics_params(), ttl=1800, timeout=60),
+        api.get_heroes_map(),
+    )
+    rated = rate_heroes([s for s in stats if s["hero_id"] in heroes])
+    return [{**row, **hero_info(heroes[row["hero_id"]])} for row in rated]
+
+
+@router.get("/meta")
+async def meta():
+    return {"rank": MIN_RANK_NAME, "days": META_DAYS, "heroes": await get_meta()}
+
+
+@router.get("/heroes/{slug}")
+async def hero_build(slug: str):
+    heroes = await get_meta()
+    hero = next((h for h in heroes if h["slug"] == slug), None)
+    if hero is None:
+        raise HTTPException(404, "Герой не найден")
+
+    item_stats, items_map = await asyncio.gather(
+        api.get_json("/v1/analytics/item-stats", {"hero_id": hero["hero_id"], **analytics_params()}, ttl=1800, timeout=60),
+        api.get_items_map(),
+    )
+    return {
+        "rank": MIN_RANK_NAME,
+        "days": META_DAYS,
+        "hero": hero,
+        "stages": build_item_stages(item_stats, items_map, hero["matches"]),
+    }
+
+
+@router.get("/heroes/{slug}/matches")
+async def hero_recent_matches(slug: str):
+    heroes = await api.get_heroes_map()
+    hero_id = next((hero_id for hero_id, h in heroes.items() if h["slug"] == slug), None)
+    if hero_id is None:
+        raise HTTPException(404, "Герой не найден")
+
+    params = {
+        "hero_ids": hero_id,
+        "min_average_badge": MIN_BADGE,
+        "min_unix_timestamp": since(META_DAYS),
+        "order_by": "match_id",
+        "order_direction": "desc",
+        "limit": MATCHES_LIMIT,
+        "include_player_info": "true",
+        "include_player_items": "true",
+        "include_player_kda": "true",
+    }
+    matches, items_map, ranks_map = await asyncio.gather(
+        api.get_json("/v1/matches/metadata", params, ttl=300, timeout=60),
+        api.get_items_map(),
+        api.get_ranks_map(),
+    )
+
+    # Из каждого матча берём одного игрока — того, кто играл на этом герое
+    picked = []
+    for match in matches:
+        player = next((p for p in match.get("players", []) if p.get("hero_id") == hero_id), None)
+        if player:
+            picked.append((match, player))
+
+    account_ids = ",".join(str(p["account_id"]) for _, p in picked if p.get("account_id"))
+    profiles = await optional(api.get_json("/v1/players/steam", {"account_ids": account_ids}, ttl=600), []) if account_ids else []
+    names = {p["account_id"]: p for p in profiles}
+
+    items = []
+    for match, p in picked:
+        badge = match.get("average_badge") or 0
+        steam = names.get(p.get("account_id"), {})
+        items.append({
+            "match_id": match["match_id"],
+            "start_time": to_unix(match.get("start_time")),
+            "duration_s": match.get("duration_s"),
+            "won": team_number(p.get("team")) == team_number(match.get("winning_team")),
+            # средний ранг матча: 103 -> тир 10 (Ascendant), подранг 3
+            "rank": build_rank({"rank": badge // 10, "subrank": badge % 10}, ranks_map) if badge else None,
+            "account_id": p.get("account_id"),
+            "name": steam.get("personaname") or "Скрытый игрок",
+            "avatar": steam.get("avatar"),
+            "kills": p.get("kills", 0),
+            "deaths": p.get("deaths", 0),
+            "assists": p.get("assists", 0),
+            "net_worth": p.get("net_worth", 0),
+            "items": final_items(p, items_map),
+        })
+
+    return {"rank": MIN_RANK_NAME, "items": items}
