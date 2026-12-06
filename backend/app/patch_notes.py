@@ -108,6 +108,19 @@ def clean_text(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+MAJOR_PATCH_CHANGES = 100
+
+
+def classify_patch(title: str, blocks: list[dict]) -> str:
+
+    changes = sum(1 for block in blocks if block["type"] == "item")
+    if changes >= MAJOR_PATCH_CHANGES:
+        return "major"
+    if re.search(r"\b(minor|hotfix)\b", title or "", re.IGNORECASE):
+        return "minor"
+    return "major"
+
+
 def parse_patch_html(html: str) -> list[dict]:
     parser = PatchHtmlParser()
     parser.feed(html or "")

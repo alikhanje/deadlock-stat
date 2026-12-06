@@ -1,4 +1,4 @@
-from app.patch_notes import parse_patch_html
+from app.patch_notes import classify_patch, parse_patch_html
 
 
 def test_steam_paragraphs_become_heading_and_items():
@@ -67,3 +67,14 @@ def test_list_items_and_h3_heading():
 def test_empty_content():
     assert parse_patch_html("") == []
     assert parse_patch_html(None) == []
+
+
+def items(count):
+    return [{"type": "item", "text": "change"}] * count
+
+
+def test_classify_patch():
+    assert classify_patch("Minor Update - 11-30-2026", items(3)) == "minor"
+    assert classify_patch("Hotfix", []) == "minor"
+    assert classify_patch("Minor Update - 11-26-2026", items(279)) == "major"
+    assert classify_patch("Halloween 2026 + Gameplay Update", items(20)) == "major"
