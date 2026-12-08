@@ -755,13 +755,13 @@ h3 {
   background: var(--bg);
 }
 
-/* Строка матча теперь ссылка — убираем подчёркивание и синий цвет */
+
 a.match-row {
   color: var(--text);
   text-decoration: none;
 }
 
-/* ---------- Страница матча ---------- */
+
 .team {
   margin-bottom: 32px;
 }
@@ -1325,8 +1325,67 @@ a.match-row {
   width: 190px;
 }
 
+/* ---------- Хронология покупок в карточке матча ---------- */
+/* Верхняя строка — игрок, ранг, K/D/A; хронология — во всю ширину под ними */
+.recent-match.has-timeline {
+  grid-template-columns: 1.4fr 1fr auto;
+  row-gap: 10px;
+}
+
+.item-timeline {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--border);
+  list-style: none;
+  overflow-x: auto; /* много предметов — прокрутка вбок, а не перенос строк */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.timeline-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 30px; /* фиксированная ширина: время всегда ровно под своей иконкой */
+  gap: 3px;
+}
+
+.timeline-item .item-icon {
+  display: block;
+}
+
+.timeline-time {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Улучшенные в предмет следующего тира и проданные — приглушены, но остаются в истории */
+.timeline-item.upgraded .item-icon,
+.timeline-item.sold .item-icon {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+}
+
+.timeline-item.sold .timeline-time {
+  color: var(--bad);
+}
+
+.timeline-item:hover .item-icon {
+  opacity: 1;
+  filter: none;
+}
+
 @media (max-width: 760px) {
   .recent-match {
+    grid-template-columns: 1fr auto;
+  }
+
+  .recent-match.has-timeline {
     grid-template-columns: 1fr auto;
   }
 

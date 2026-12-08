@@ -123,7 +123,10 @@ export default function BuildHero() {
       </div>
 
       <h2 className="section-title">
-        Последние игры <span className="muted small">{build.rank}</span>
+        Последние игры{" "}
+        <span className="muted small">
+          {build.rank} · предметы в порядке покупки, приглушены улучшенные и проданные
+        </span>
       </h2>
       {matchesError ? (
         <p className="status error">Не удалось загрузить матчи: {matchesError}</p>

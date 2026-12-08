@@ -1,15 +1,20 @@
 import { Link } from "react-router-dom";
 import HeroIcon from "./HeroIcon.jsx";
 import ItemIcon from "./ItemIcon.jsx";
+import ItemTimeline from "./ItemTimeline.jsx";
 import { formatDuration, formatSouls, timeAgo } from "../utils/format.js";
 
 
 export default function RecentMatch({ match, showHero = false }) {
   const hero = showHero ? match.hero : null;
+  const hasTimeline = match.timeline?.length > 0;
 
   return (
     <li>
-      <Link to={`/match/${match.match_id}?player=${match.account_id}`} className={`recent-match ${match.won ? "win" : "loss"}`}>
+      <Link
+        to={`/match/${match.match_id}?player=${match.account_id}`}
+        className={`recent-match ${match.won ? "win" : "loss"}${hasTimeline ? " has-timeline" : ""}`}
+      >
         <div className="recent-player">
           {hero ? (
             <HeroIcon name={hero.name} image={hero.image} size={40} />
@@ -54,11 +59,17 @@ export default function RecentMatch({ match, showHero = false }) {
           </div>
         </div>
 
-        <div className="item-list">
-          {match.items.map((item) => (
-            <ItemIcon key={item.id} item={item} size={28} />
-          ))}
-        </div>
+        {hasTimeline ? (
+          <ItemTimeline timeline={match.timeline} />
+        ) : match.items.length > 0 ? (
+          <div className="item-list">
+            {match.items.map((item) => (
+              <ItemIcon key={item.id} item={item} size={28} />
+            ))}
+          </div>
+        ) : (
+          <div className="muted small">Нет данных о предметах</div>
+        )}
       </Link>
     </li>
   );
