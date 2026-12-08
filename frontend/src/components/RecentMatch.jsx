@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import HeroIcon from "./HeroIcon.jsx";
 import ItemIcon from "./ItemIcon.jsx";
 import ItemTimeline from "./ItemTimeline.jsx";
+import MatchLineup from "./MatchLineup.jsx";
 import { formatDuration, formatSouls, timeAgo } from "../utils/format.js";
 
 
@@ -13,7 +14,7 @@ export default function RecentMatch({ match, showHero = false }) {
     <li>
       <Link
         to={`/match/${match.match_id}?player=${match.account_id}`}
-        className={`recent-match ${match.won ? "win" : "loss"}${hasTimeline ? " has-timeline" : ""}`}
+        className={`recent-match ${match.won ? "win" : "loss"}${hasTimeline ? " has-timeline" : ""}${match.lineup ? " has-lineup" : ""}`}
       >
         <div className="recent-player">
           {hero ? (
@@ -39,6 +40,8 @@ export default function RecentMatch({ match, showHero = false }) {
             </div>
           </div>
         </div>
+
+        {match.lineup && <MatchLineup lineup={match.lineup} />}
 
         <div className="recent-rank">
           {match.rank && (

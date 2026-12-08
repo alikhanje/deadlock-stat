@@ -6,6 +6,65 @@ import { formatDuration, formatSouls } from "../utils/format.js";
 import { useInitialLoad } from "../initialLoad.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
 import ItemIcon from "../components/ItemIcon.jsx";
+import ItemTimeline from "../components/ItemTimeline.jsx";
+
+function PlayerItems({ player }) {
+  if (player.timeline?.length > 0) return <ItemTimeline timeline={player.timeline} />;
+  if (player.items.length > 0)
+    return (
+      <div className="item-list">
+        {player.items.map((item) => (
+          <ItemIcon key={item.id} item={item} />
+        ))}
+      </div>
+    );
+  return <span className="muted small">Нет данных о предметах</span>;
+}
+
+function PlayerRows({ player: p, highlighted }) {
+  const rowClass = highlighted ? "highlight" : "";
+  return (
+    <tbody className="player-rows">
+      <tr className={rowClass}>
+        <td>
+          <div className="hero-cell">
+            <HeroIcon name={p.hero_name} image={p.hero_image} size={36} />
+            <div className="player-cell">
+              {p.account_id ? (
+                <Link to={`/player/${p.account_id}`} className="player-link">
+                  {p.name}
+                </Link>
+              ) : (
+                <span>{p.name}</span>
+              )}
+              <span className="muted small">
+                {p.hero_slug ? (
+                  <Link to={`/builds/${p.hero_slug}`} className="hero-name-link">
+                    {p.hero_name}
+                  </Link>
+                ) : (
+                  p.hero_name
+                )}{" "}
+                · ур. {p.level}
+              </span>
+            </div>
+          </div>
+        </td>
+        <td className="num">
+          {p.kills} / <span className="bad">{p.deaths}</span> / {p.assists}
+        </td>
+        <td className="num souls">{formatSouls(p.net_worth)}</td>
+        <td className="num">{formatSouls(p.player_damage)}</td>
+        <td className="num">{formatSouls(p.healing)}</td>
+      </tr>
+      <tr className={`timeline-row ${rowClass}`}>
+        <td colSpan={5}>
+          <PlayerItems player={p} />
+        </td>
+      </tr>
+    </tbody>
+  );
+}
 
 function TeamTable({ team, highlightId }) {
   return (
@@ -27,52 +86,11 @@ function TeamTable({ team, highlightId }) {
               <th className="num">Души</th>
               <th className="num">Урон</th>
               <th className="num">Лечение</th>
-              <th>Предметы</th>
             </tr>
           </thead>
-          <tbody>
-            {team.players.map((p) => (
-              <tr key={p.account_id ?? p.hero_id} className={p.account_id === highlightId ? "highlight" : ""}>
-                <td>
-                  <div className="hero-cell">
-                    <HeroIcon name={p.hero_name} image={p.hero_image} size={36} />
-                    <div className="player-cell">
-                      {p.account_id ? (
-                        <Link to={`/player/${p.account_id}`} className="player-link">
-                          {p.name}
-                        </Link>
-                      ) : (
-                        <span>{p.name}</span>
-                      )}
-                      <span className="muted small">
-                        {p.hero_slug ? (
-                          <Link to={`/builds/${p.hero_slug}`} className="hero-name-link">
-                            {p.hero_name}
-                          </Link>
-                        ) : (
-                          p.hero_name
-                        )}{" "}
-                        · ур. {p.level}
-                      </span>
-                    </div>
-                  </div>
-                </td>
-                <td className="num">
-                  {p.kills} / <span className="bad">{p.deaths}</span> / {p.assists}
-                </td>
-                <td className="num souls">{formatSouls(p.net_worth)}</td>
-                <td className="num">{formatSouls(p.player_damage)}</td>
-                <td className="num">{formatSouls(p.healing)}</td>
-                <td>
-                  <div className="item-list">
-                    {p.items.map((item) => (
-                      <ItemIcon key={item.id} item={item} />
-                    ))}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
+          {team.players.map((p) => (
+            <PlayerRows key={p.account_id ?? p.hero_id} player={p} highlighted={p.account_id === highlightId} />
+          ))}
         </table>
       </div>
     </div>

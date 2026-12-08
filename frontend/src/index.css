@@ -1332,6 +1332,62 @@ a.match-row {
   row-gap: 10px;
 }
 
+/* С героями матча: игрок | герои | ранг | K/D/A */
+.recent-match.has-lineup {
+  grid-template-columns: 1.3fr auto 1fr auto;
+  column-gap: 20px;
+}
+
+.match-lineup {
+  display: grid;
+  gap: 3px;
+}
+
+.lineup-row {
+  display: flex;
+  gap: 3px;
+}
+
+.lineup-hero {
+  display: block;
+  border-radius: 3px;
+  background: var(--bg);
+  object-fit: cover;
+  opacity: 0.85;
+}
+
+/* герой этого игрока — обведён акцентным цветом */
+.lineup-hero.is-player {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* На странице матча хронология — вторая строка игрока в таблице */
+.match-table .player-rows + .player-rows tr:first-child td {
+  border-top: 1px solid var(--border);
+}
+
+.match-table tbody tr:hover {
+  background: none;
+}
+
+.match-table .player-rows:hover td {
+  background: var(--surface-hover);
+}
+
+.match-table .timeline-row td {
+  padding-top: 0;
+  border-top: none;
+}
+
+.match-table .item-timeline {
+  /* width: 0 + min-width: 100% — ряд не раздвигает таблицу, а прокручивается внутри ячейки */
+  width: 0;
+  min-width: 100%;
+  padding-top: 0;
+  border-top: none;
+}
+
 .item-timeline {
   grid-column: 1 / -1;
   display: flex;
@@ -1385,8 +1441,13 @@ a.match-row {
     grid-template-columns: 1fr auto;
   }
 
-  .recent-match.has-timeline {
+  .recent-match.has-timeline,
+  .recent-match.has-lineup {
     grid-template-columns: 1fr auto;
+  }
+
+  .match-lineup {
+    display: none;
   }
 
   .recent-rank {
