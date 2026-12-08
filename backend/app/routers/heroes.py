@@ -13,6 +13,8 @@ router = APIRouter(prefix="/api/heroes", tags=["heroes"])
 TABLE_DAYS = 30
 RISING_COMPARE_DAYS = 7
 RISING_LIMIT = 6
+SUMMARY_DAYS = 7
+PLAYERS_PER_MATCH = 12
 MAX_TIER = 11  # Eternus; 0 (Obscurus) — «без ранга», его не показываем
 SUBRANKS = 6
 
@@ -40,6 +42,18 @@ def rank_option(info: dict) -> dict:
 
 def iso_to_unix(value: str) -> int:
     return int(datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp())
+
+
+def total_matches(stats: list[dict]) -> int:
+    return round(sum(s.get("matches", 0) for s in stats) / PLAYERS_PER_MATCH)
+
+
+@router.get("/summary")
+async def summary():
+    stats = await api.get_json(
+        "/v1/analytics/hero-stats", {"min_unix_timestamp": since(SUMMARY_DAYS)}, ttl=1800, timeout=60
+    )
+    return {"days": SUMMARY_DAYS, "matches": total_matches(stats)}
 
 
 @router.get("/ranks")

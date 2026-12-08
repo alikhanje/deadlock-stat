@@ -18,3 +18,11 @@ def test_rank_option_keeps_only_needed_fields():
         "images": {"small_subrank1_webp": "icon", "large": "big"},
     }
     assert rank_option(info) == {"tier": 11, "name": "Eternus", "color": "#5CE9A9", "image": "icon"}
+
+
+def test_total_matches_divides_players_by_twelve():
+    from app.routers.heroes import total_matches
+
+    stats = [{"hero_id": 1, "matches": 7}, {"hero_id": 2, "matches": 5}, {"hero_id": 3}]
+    assert total_matches(stats) == 1
+    assert total_matches([]) == 0
