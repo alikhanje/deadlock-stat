@@ -25,6 +25,45 @@ def final_items(player: dict, items_map: dict) -> list[dict]:
     return result
 
 
+UPGRADED_FLAG = 1
+
+
+def item_timeline(player: dict, items_map: dict, components: dict[int, set[int]] | None = None) -> list[dict]:
+    components = components or {}
+    purchases = sorted(player.get("items") or [], key=lambda p: p.get("game_time_s") or 0)
+
+    timeline = []
+    for purchase in purchases:
+        item = items_map.get(purchase.get("item_id"))
+        if item is None:
+            continue
+        sold_s = purchase.get("sold_time_s") or None
+        status, upgraded_into = "kept", None
+        if sold_s and purchase.get("flags", 0) & UPGRADED_FLAG:
+            status = "upgraded"
+            upgraded_into = next(
+                (
+                    items_map[p["item_id"]]["name"]
+                    for p in purchases
+                    if p.get("item_id") in items_map
+                    and abs((p.get("game_time_s") or 0) - sold_s) <= 1
+                    and item["id"] in components.get(p["item_id"], set())
+                ),
+                None,
+            )
+        elif sold_s:
+            status = "sold"
+
+        timeline.append({
+            **item,
+            "bought_s": purchase.get("game_time_s") or 0,
+            "sold_s": sold_s,
+            "status": status,
+            "upgraded_into": upgraded_into,
+        })
+    return timeline
+
+
 def last_stats(player: dict) -> dict:
     stats = player.get("stats") or []
     return stats[-1] if stats else {}

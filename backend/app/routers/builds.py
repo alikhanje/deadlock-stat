@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from app import deadlock_client as api
 from app.meta import build_item_stages, rate_heroes
-from app.routers.matches import final_items
+from app.routers.matches import final_items, item_timeline
 from app.routers.players import build_rank, optional
 
 router = APIRouter(prefix="/api/builds", tags=["builds"])
@@ -90,8 +90,10 @@ MATCH_PARAMS = {
 }
 
 
-async def describe_players(picked: list[tuple[dict, dict]]) -> list[dict]:
-    items_map, ranks_map, heroes = await asyncio.gather(api.get_items_map(), api.get_ranks_map(), api.get_heroes_map())
+async def describe_players(picked: list[tuple[dict, dict]], with_timeline: bool = False) -> list[dict]:
+    items_map, ranks_map, heroes, components = await asyncio.gather(
+        api.get_items_map(), api.get_ranks_map(), api.get_heroes_map(), api.get_item_components()
+    )
 
     account_ids = ",".join(str(p["account_id"]) for _, p in picked if p.get("account_id"))
     profiles = await optional(api.get_json("/v1/players/steam", {"account_ids": account_ids}, ttl=600), []) if account_ids else []
@@ -117,6 +119,7 @@ async def describe_players(picked: list[tuple[dict, dict]]) -> list[dict]:
             "assists": p.get("assists", 0),
             "net_worth": p.get("net_worth", 0),
             "items": final_items(p, items_map),
+            **({"timeline": item_timeline(p, items_map, components)} if with_timeline else {}),
         })
     return items
 
@@ -151,4 +154,4 @@ async def hero_recent_matches(slug: str):
         if player:
             picked.append((match, player))
 
-    return {"rank": MIN_RANK_NAME, "items": await describe_players(picked)}
+    return {"rank": MIN_RANK_NAME, "items": await describe_players(picked, with_timeline=True)}

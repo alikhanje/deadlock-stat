@@ -44,7 +44,6 @@ async def get_heroes_map() -> dict[int, dict]:
         hero["id"]: {
             "name": hero["name"],
             "image": hero["images"].get("icon_image_small_webp") or hero["images"].get("icon_image_small"),
-            # PNG без потерь качества — WebP-версия сжата и на крупных карточках заметно мыльнее
             "card": hero["images"].get("icon_hero_card") or hero["images"].get("icon_hero_card_webp"),
             "slug": hero_slug(hero["name"]),
             "color": (hero.get("colors") or {}).get("ui"),
@@ -61,12 +60,26 @@ async def get_items_map() -> dict[int, dict]:
             "id": item["id"],
             "name": item["name"],
             "image": item.get("shop_image_webp") or item.get("shop_image") or item.get("image_webp"),
-            "slot": item.get("item_slot_type"),  # weapon / vitality / spirit
+            "slot": item.get("item_slot_type"),
             "tier": item.get("item_tier"),
         }
         for item in items
         if item.get("type") == "upgrade"
     }
+
+
+async def get_item_components() -> dict[int, set[int]]:
+    items = await get_json("/v1/assets/items", ttl=3600)
+    id_by_class = {item.get("class_name"): item["id"] for item in items}
+    components = {}
+    for item in items:
+        if item.get("type") != "upgrade":
+            continue
+        ids = {c if isinstance(c, int) else id_by_class.get(c) for c in item.get("component_items") or []}
+        ids.discard(None)
+        if ids:
+            components[item["id"]] = ids
+    return components
 
 
 async def get_ranks_map() -> dict[int, dict]:
