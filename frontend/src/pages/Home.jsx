@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchLatestPatch, fetchPopularBuilds, fetchRecentBuilds, fetchRisingHeroes } from "../api.js";
+import { fetchLatestPatch, fetchPopularBuilds, fetchRecentBuilds, fetchRisingHeroes, fetchSummary } from "../api.js";
 import LoadingEye from "../components/LoadingEye.jsx";
 import PatchKind from "../components/PatchKind.jsx";
 import PlayerSearch from "../components/PlayerSearch.jsx";
 import PopularBuild from "../components/PopularBuild.jsx";
 import RecentMatch from "../components/RecentMatch.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
-import { daysAgo, formatChange, formatDate, formatPercent } from "../utils/format.js";
+import { daysAgo, formatChange, formatCompact, formatDate, formatPercent } from "../utils/format.js";
 
 function useData(fetcher) {
   const [state, setState] = useState({ data: null, error: null });
@@ -107,6 +107,40 @@ function PopularBuilds() {
   );
 }
 
+function WelcomeBanner() {
+  const summary = useData(fetchSummary);
+  const matches = summary.data?.matches;
+
+  return (
+    <div className="welcome">
+      <div className="welcome-body">
+        <div className="signature-label">Аналитика матчей Deadlock</div>
+        <h1>Добро пожаловать!</h1>
+        <p className="welcome-text">
+          <span className="logo-accent">Deadlock Stat</span> собирает статистику реальных матчей: винрейты героев,
+          популярные сборки и изменения патчей — всё в одном месте.
+        </p>
+        <PlayerSearch />
+      </div>
+
+      <div className="welcome-footer">
+        <div className="welcome-stat" title={matches ? `${matches.toLocaleString("ru-RU")} матчей` : undefined}>
+          <span className="welcome-stat-icon" aria-hidden="true">◈</span>
+          Проанализировано{" "}
+          <strong>{summary.error ? "—" : matches ? formatCompact(matches) : "…"}</strong>
+          <span className="muted"> матчей · за {summary.data?.days ?? 7} дней</span>
+        </div>
+        <div className="welcome-source muted">
+          Данные —{" "}
+          <a href="https://deadlock-api.com" target="_blank" rel="noreferrer">
+            deadlock-api.com
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const rising = useData(fetchRisingHeroes);
   const builds = useData(fetchRecentBuilds);
@@ -117,14 +151,7 @@ export default function Home() {
 
   return (
     <section className="home">
-      <div className="hero-banner">
-        <h1>
-          Статистика <span className="logo-accent">Deadlock</span>
-        </h1>
-        <p className="muted">Твои матчи, герои, сборки и патчи — в одном месте.</p>
-
-        <PlayerSearch />
-      </div>
+      <WelcomeBanner />
 
       <div className="home-section">
         <SectionHead title="Герои на подъёме" to="/heroes" linkText="Все герои">

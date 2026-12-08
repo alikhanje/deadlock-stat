@@ -14,6 +14,11 @@ export function formatDuration(seconds) {
   return `${minutes}:${rest}`;
 }
 
+
+export function formatCompact(value) {
+  return new Intl.NumberFormat("ru-RU", { notation: "compact", maximumFractionDigits: 1 }).format(value);
+}
+
 export function formatSouls(value) {
   return value >= 1000 ? (value / 1000).toFixed(1) + "k" : String(value);
 }

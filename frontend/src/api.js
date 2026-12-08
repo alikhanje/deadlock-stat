@@ -10,9 +10,12 @@ async function getJson(url) {
 
 
 
-// tier необязателен: без него — статистика по всем рангам
 export function fetchHeroes(tier = null) {
   return getJson(tier ? `/api/heroes?tier=${tier}` : "/api/heroes");
+}
+
+export function fetchSummary() {
+  return getJson("/api/heroes/summary");
 }
 
 export function fetchHeroRanks() {
