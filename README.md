@@ -151,7 +151,8 @@ cd backend
 | `GET /api/players/{account_id}` | Профиль, ранг, сводка, любимые герои |
 | `GET /api/players/{account_id}/matches` | История матчей (`limit`, `offset`) |
 | `GET /api/matches/{match_id}` | Подробности матча |
-| `GET /api/heroes` | Статистика всех героев за 30 дней |
+| `GET /api/heroes?tier=11` | Статистика всех героев за 30 дней; `tier` (1–11) необязателен — фильтр по рангу целиком |
+| `GET /api/heroes/ranks` | Список рангов с цветами и значками (для переключателя) |
 | `GET /api/heroes/rising` | Герои, прибавившие в винрейте после последнего патча (сравнение с неделей до него) |
 | `GET /api/builds/meta` | Тир-лист героев (Ascendant+, 7 дней) |
 | `GET /api/builds/recent?limit=5` | Последние матчи Ascendant+ и сборка самого богатого игрока |
