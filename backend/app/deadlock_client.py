@@ -30,7 +30,8 @@ async def get_json(path: str, params: dict | None = None, ttl: float = 60, timeo
         raise HTTPException(502, f"Deadlock API ответил ошибкой {response.status_code}")
 
     data = response.json()
-    cache.set(key, data, ttl)
+    if ttl > 0:
+        cache.set(key, data, ttl)
     return data
 
 
@@ -62,6 +63,7 @@ async def get_items_map() -> dict[int, dict]:
             "image": item.get("shop_image_webp") or item.get("shop_image") or item.get("image_webp"),
             "slot": item.get("item_slot_type"),
             "tier": item.get("item_tier"),
+            "cost": item.get("cost"),
         }
         for item in items
         if item.get("type") == "upgrade"

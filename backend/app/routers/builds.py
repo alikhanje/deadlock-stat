@@ -1,11 +1,14 @@
 import asyncio
+import random
 import re
 import time
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Query
 
+from app import cache
 from app import deadlock_client as api
+from app.hero_builds import MIN_COST, common_final_build
 from app.meta import build_item_stages, rate_heroes
 from app.routers.matches import final_items, item_timeline
 from app.routers.players import build_rank, optional
@@ -160,6 +163,76 @@ async def recent_builds(limit: int = Query(5, ge=1, le=10)):
 
     return {"rank": MIN_RANK_NAME, "items": await describe_players(picked)}
 
+
+POPULAR_DAYS = 7
+POPULAR_SAMPLE = 100
+POPULAR_MIN_DURATION_S = 25 * 60
+POPULAR_MIN_GAMES = 10
+
+
+async def hero_final_build(hero_id: int, items_map: dict) -> dict | None:
+    """Типичная сборка конца матча для героя по последним реальным матчам Ascendant+.
+
+    Сырые матчи весят мегабайты, поэтому в кэш кладём только готовый результат, а не ответ API.
+    """
+    start = since(POPULAR_DAYS)
+    key = f"final-build:{hero_id}:{start}"
+    cached = cache.get(key)
+    if cached is not None:
+        return cached or None
+
+    params = {
+        "hero_ids": hero_id,
+        "min_average_badge": MIN_BADGE,
+        "min_duration_s": POPULAR_MIN_DURATION_S,
+        "min_unix_timestamp": start,
+        "order_by": "match_id",
+        "order_direction": "desc",
+        "limit": POPULAR_SAMPLE,
+        "include_player_info": "true",
+        "include_player_items": "true",
+    }
+    try:
+        matches = await api.get_json("/v1/matches/metadata", params, ttl=0, timeout=60)
+    except HTTPException:
+        return None
+
+    games = []  # (матч, игрок на этом герое)
+    for match in matches:
+        player = next((p for p in match.get("players", []) if p.get("hero_id") == hero_id), None)
+        if player:
+            games.append((match, player))
+
+    result = {}
+    if len(games) >= POPULAR_MIN_GAMES:
+        wins = sum(team_number(p.get("team")) == team_number(m.get("winning_team")) for m, p in games)
+        result = {
+            "matches": len(games),
+            "win_rate": round(wins / len(games) * 100, 1),
+            **common_final_build([p for _, p in games], items_map),
+        }
+    cache.set(key, result, 3600)  # пустой результат тоже кэшируем, чтобы не дёргать API зря
+    return result or None
+
+
+@router.get("/popular")
+async def popular_builds(limit: int = Query(5, ge=1, le=10)):
+    heroes, items_map = await asyncio.gather(api.get_heroes_map(), api.get_items_map())
+    hero_ids = random.sample(list(heroes), min(limit, len(heroes)))
+    builds = await asyncio.gather(*(hero_final_build(hero_id, items_map) for hero_id in hero_ids))
+
+    items = [
+        {"hero": hero_info(heroes[hero_id]), **build}
+        for hero_id, build in zip(hero_ids, builds)
+        if build and build["core"]
+    ]
+    return {
+        "days": POPULAR_DAYS,
+        "rank": MIN_RANK_NAME,
+        "min_duration_min": POPULAR_MIN_DURATION_S // 60,
+        "min_cost": MIN_COST,
+        "items": items,
+    }
 
 @router.get("/heroes/{slug}/matches")
 async def hero_recent_matches(slug: str):
