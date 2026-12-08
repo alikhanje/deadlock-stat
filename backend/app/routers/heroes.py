@@ -1,7 +1,7 @@
 import asyncio
 from datetime import datetime
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from app import deadlock_client as api
 from app.meta import hero_table, win_rate_changes
@@ -13,21 +13,58 @@ router = APIRouter(prefix="/api/heroes", tags=["heroes"])
 TABLE_DAYS = 30
 RISING_COMPARE_DAYS = 7
 RISING_LIMIT = 6
+MAX_TIER = 11  # Eternus; 0 (Obscurus) — «без ранга», его не показываем
+SUBRANKS = 6
+
+
+def badge_range(tier: int | None) -> tuple[int, int] | None:
+    """Диапазон badge для фильтра по рангу. badge = тир * 10 + подранг (Eternus 1 → 111).
+
+    Берём ранг целиком, со всеми подрангами: Emissary → 71..76. Без тира — все ранги (None).
+    """
+    if tier is None:
+        return None
+    return tier * 10 + 1, tier * 10 + SUBRANKS
+
+
+def rank_option(info: dict) -> dict:
+    """Ранг для переключателя на фронте: имя, цвет и значок."""
+    images = info.get("images", {})
+    return {
+        "tier": info["tier"],
+        "name": info["name"],
+        "color": info.get("color"),
+        "image": images.get("small_subrank1_webp") or images.get("large_webp"),
+    }
 
 
 def iso_to_unix(value: str) -> int:
     return int(datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp())
 
 
+@router.get("/ranks")
+async def rank_options():
+    ranks = await api.get_ranks_map()
+    return [rank_option(ranks[tier]) for tier in range(1, MAX_TIER + 1) if tier in ranks]
+
+
 @router.get("")
-async def heroes_table():
+async def heroes_table(
+    tier: int | None = Query(None, ge=1, le=MAX_TIER, description="Ранг целиком: 1 — Initiate … 11 — Eternus"),
+):
+    badges = badge_range(tier)
+    params = {"min_unix_timestamp": since(TABLE_DAYS)}
+    if badges:
+        params["min_average_badge"], params["max_average_badge"] = badges
+
     stats, heroes = await asyncio.gather(
-        api.get_json("/v1/analytics/hero-stats", {"min_unix_timestamp": since(TABLE_DAYS)}, ttl=1800, timeout=60),
+        api.get_json("/v1/analytics/hero-stats", params, ttl=1800, timeout=60),
         api.get_heroes_map(),
     )
     rows = hero_table([s for s in stats if s["hero_id"] in heroes])
     return {
         "days": TABLE_DAYS,
+        "tier": tier,
         "heroes": [{**row, **hero_info(heroes[row["hero_id"]])} for row in rows],
     }
 
