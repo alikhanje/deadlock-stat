@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchLatestPatch, fetchRecentBuilds, fetchRisingHeroes } from "../api.js";
+import { fetchLatestPatch, fetchPopularBuilds, fetchRecentBuilds, fetchRisingHeroes } from "../api.js";
 import LoadingEye from "../components/LoadingEye.jsx";
 import PatchKind from "../components/PatchKind.jsx";
 import PlayerSearch from "../components/PlayerSearch.jsx";
+import PopularBuild from "../components/PopularBuild.jsx";
 import RecentMatch from "../components/RecentMatch.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
 import { daysAgo, formatChange, formatDate, formatPercent } from "../utils/format.js";
@@ -60,11 +61,56 @@ function SectionBody({ state, label, empty, children }) {
   return children;
 }
 
+function PopularBuilds() {
+  const [state, setState] = useState({ data: null, error: null, loading: true });
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    setState((prev) => ({ ...prev, loading: true, error: null }));
+    fetchPopularBuilds()
+      .then((data) => !cancelled && setState({ data, error: null, loading: false }))
+      .catch((err) => !cancelled && setState({ data: null, error: err.message, loading: false }));
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
+
+  return (
+    <div className="home-section">
+      <div className="home-section-head">
+        <div>
+          <h2>Популярные сборки</h2>
+          <p className="muted small">
+            Что реально собирают к концу игры: по последним матчам {state.data?.rank ?? "Ascendant+"} от{" "}
+            {state.data?.min_duration_min ?? 25} минут за {state.data?.days ?? 7} дней, предметы от {state.data?.min_cost ?? 3200} душ.
+            Процент — у скольких игроков предмет был в конце матча, герои выбираются случайно.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="home-section-link link-button"
+          onClick={() => setReloadKey((key) => key + 1)}
+          disabled={state.loading}
+        >
+          Другие герои ↻
+        </button>
+      </div>
+      <SectionBody state={state} label="Подбираем сборки" empty={state.data?.items.length === 0 && "Не удалось подобрать сборки — попробуй ещё раз."}>
+        <ul className="popular-builds">
+          {state.data?.items.map((build) => (
+            <PopularBuild key={build.hero.slug} build={build} />
+          ))}
+        </ul>
+      </SectionBody>
+    </div>
+  );
+}
+
 export default function Home() {
   const rising = useData(fetchRisingHeroes);
   const builds = useData(fetchRecentBuilds);
   const patch = useData(fetchLatestPatch);
-  // При первом открытии сайта заставка с глазом ждёт все три блока
   useInitialLoad(rising.loading || builds.loading || patch.loading);
 
   const risingPatch = rising.data?.patch;
@@ -107,6 +153,8 @@ export default function Home() {
           </ul>
         </SectionBody>
       </div>
+
+      <PopularBuilds />
 
       {patch.data && (
         <Link to="/patches" className={`patch-strip ${patch.data.kind}`}>

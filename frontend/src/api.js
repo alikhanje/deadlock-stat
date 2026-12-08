@@ -22,6 +22,10 @@ export function fetchRecentBuilds(limit = 5) {
   return getJson(`/api/builds/recent?limit=${limit}`);
 }
 
+export function fetchPopularBuilds(limit = 5) {
+  return getJson(`/api/builds/popular?limit=${limit}`);
+}
+
 export function fetchLatestPatch() {
   return getJson("/api/patches/latest");
 }
