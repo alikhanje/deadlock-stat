@@ -90,7 +90,26 @@ MATCH_PARAMS = {
 }
 
 
-async def describe_players(picked: list[tuple[dict, dict]], with_timeline: bool = False) -> list[dict]:
+def match_lineup(match: dict, player: dict, heroes: dict) -> dict:
+    my_team = team_number(player.get("team"))
+
+    def entry(p: dict) -> dict:
+        hero = heroes.get(p.get("hero_id"), {})
+        return {
+            "name": hero.get("name", f"Герой {p.get('hero_id')}"),
+            "slug": hero.get("slug"),
+            "image": hero.get("image"),
+            "is_player": p is player,
+        }
+
+    players = sorted(match.get("players", []), key=lambda p: p.get("player_slot") or 0)
+    return {
+        "allies": [entry(p) for p in players if team_number(p.get("team")) == my_team],
+        "enemies": [entry(p) for p in players if team_number(p.get("team")) != my_team],
+    }
+
+
+async def describe_players(picked: list[tuple[dict, dict]], detailed: bool = False) -> list[dict]:
     items_map, ranks_map, heroes, components = await asyncio.gather(
         api.get_items_map(), api.get_ranks_map(), api.get_heroes_map(), api.get_item_components()
     )
@@ -119,7 +138,11 @@ async def describe_players(picked: list[tuple[dict, dict]], with_timeline: bool 
             "assists": p.get("assists", 0),
             "net_worth": p.get("net_worth", 0),
             "items": final_items(p, items_map),
-            **({"timeline": item_timeline(p, items_map, components)} if with_timeline else {}),
+            **(
+                {"timeline": item_timeline(p, items_map, components), "lineup": match_lineup(match, p, heroes)}
+                if detailed
+                else {}
+            ),
         })
     return items
 
@@ -154,4 +177,4 @@ async def hero_recent_matches(slug: str):
         if player:
             picked.append((match, player))
 
-    return {"rank": MIN_RANK_NAME, "items": await describe_players(picked, with_timeline=True)}
+    return {"rank": MIN_RANK_NAME, "items": await describe_players(picked, detailed=True)}

@@ -71,10 +71,11 @@ def last_stats(player: dict) -> dict:
 
 @router.get("/{match_id}")
 async def get_match(match_id: int):
-    metadata, heroes, items_map = await asyncio.gather(
+    metadata, heroes, items_map, components = await asyncio.gather(
         api.get_json(f"/v1/matches/{match_id}/metadata", ttl=86400),
         api.get_heroes_map(),
         api.get_items_map(),
+        api.get_item_components(),
     )
     info = metadata.get("match_info")
     if not info:
@@ -116,6 +117,7 @@ async def get_match(match_id: int):
             "objective_damage": stats.get("boss_damage", 0),
             "healing": stats.get("player_healing", 0),
             "items": final_items(p, items_map),
+            "timeline": item_timeline(p, items_map, components),
         })
 
     for team in teams.values():
