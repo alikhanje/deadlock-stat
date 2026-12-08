@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { fetchHeroes } from "../api.js";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { fetchHeroRanks, fetchHeroes } from "../api.js";
 import HeroIcon from "../components/HeroIcon.jsx";
+import RankFilter from "../components/RankFilter.jsx";
 import { formatPercent, winRateClass } from "../utils/format.js";
 import { useInitialLoad } from "../initialLoad.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
@@ -15,12 +16,23 @@ const COLUMNS = [
   { key: "matches", label: "Матчи", format: (v) => v.toLocaleString("ru-RU") },
 ];
 
+// Число из адресной строки (?tier=11) или null, если параметра нет или он кривой
+function readNumber(params, key, max) {
+  const value = Number(params.get(key));
+  return Number.isInteger(value) && value >= 1 && value <= max ? value : null;
+}
+
 
 export default function Heroes() {
+  // Выбранный ранг живёт в адресе — ссылку /heroes?tier=11 можно скинуть другу
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tier = readNumber(searchParams, "tier", 11);
 
   const [rows, setRows] = useState([]);
   const [days, setDays] = useState(30);
-  const [loading, setLoading] = useState(true);
+  const [ranks, setRanks] = useState([]);
+  const [loading, setLoading] = useState(true); // первая загрузка — показываем заставку
+  const [updating, setUpdating] = useState(false); // смена ранга — таблица остаётся, но приглушена
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState("win_rate");
@@ -28,16 +40,38 @@ export default function Heroes() {
   useInitialLoad(loading); // если сайт открыли сразу на этой странице — заставка ждёт данные
 
 
-  // Винрейт, пикрейт и KDA теперь считает бэкенд — фронтенду остаётся только показать таблицу
+  // Список рангов нужен один раз; если не загрузился — просто не показываем переключатель
   useEffect(() => {
-    fetchHeroes()
+    fetchHeroRanks().then(setRanks).catch(() => setRanks([]));
+  }, []);
+
+  // Винрейт, пикрейт и KDA считает бэкенд. Перезапрашиваем при каждой смене ранга.
+  // ignore защищает от гонки: если быстро прокликать ранги, старый ответ не перетрёт новый.
+  useEffect(() => {
+    let ignore = false;
+    setUpdating(true);
+    setError(null);
+    fetchHeroes(tier)
       .then((data) => {
+        if (ignore) return;
         setRows(data.heroes);
         setDays(data.days);
       })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
+      .catch((err) => !ignore && setError(err.message))
+      .finally(() => {
+        if (ignore) return;
+        setLoading(false);
+        setUpdating(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [tier]);
+
+  const handleRankChange = useCallback(
+    (newTier) => setSearchParams(newTier ? { tier: newTier } : {}, { replace: true }),
+    [setSearchParams],
+  );
 
   function handleSort(key) {
     if (key === sortKey) {
@@ -49,7 +83,10 @@ export default function Heroes() {
   }
 
   if (loading) return <LoadingEye label="Загружаем статистику" />;
-  if (error) return <p className="status error">Не удалось загрузить: {error}</p>;
+  if (error && rows.length === 0) return <p className="status error">Не удалось загрузить: {error}</p>;
+
+  const rankInfo = ranks.find((rank) => rank.tier === tier);
+  const rankLabel = tier ? rankInfo?.name ?? `ранг ${tier}` : "все ранги";
 
 
   const visibleRows = rows
@@ -61,10 +98,15 @@ export default function Heroes() {
       <div className="page-head">
         <h1>Герои</h1>
         <p className="muted">
-          Статистика за последние {days} дней, все ранги · кликни по колонке для сортировки, по герою — откроется его сборка
+          Статистика за последние {days} дней, {rankLabel} · кликни по колонке для сортировки, по герою — откроется его сборка
         </p>
       </div>
 
+
+      {ranks.length > 0 && (
+        <RankFilter ranks={ranks} tier={tier} onChange={handleRankChange} />
+      )}
+      {error && <p className="status error">Не удалось загрузить: {error}</p>}
 
       <input
         className="search"
@@ -74,7 +116,7 @@ export default function Heroes() {
         onChange={(event) => setSearch(event.target.value)}
       />
 
-      <div className="table-wrap">
+      <div className={"table-wrap" + (updating ? " is-updating" : "")} aria-busy={updating}>
         <table className="stats-table">
           <thead>
             <tr>

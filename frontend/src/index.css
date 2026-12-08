@@ -764,6 +764,68 @@ h3 {
   border-color: var(--accent);
 }
 
+/* Переключатель ранга на странице «Герои»: на узком экране ряд прокручивается вбок */
+.rank-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.rank-chip {
+  --rank-color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.rank-chip img {
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.rank-chip:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.rank-chip.active {
+  color: var(--text);
+  border-color: var(--rank-color);
+  background: color-mix(in srgb, var(--rank-color) 18%, var(--surface));
+}
+
+.rank-chip:focus-visible {
+  outline: 2px solid var(--rank-color);
+  outline-offset: 1px;
+}
+
+.table-wrap.is-updating {
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+
+@media (max-width: 640px) {
+  .rank-filter {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+}
+
 
 .table-wrap {
   overflow-x: auto;
