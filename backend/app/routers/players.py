@@ -1,4 +1,5 @@
 import asyncio
+import math
 import time
 from collections import defaultdict
 
@@ -11,6 +12,10 @@ router = APIRouter(prefix="/api/players", tags=["players"])
 
 MATCH_MODES = {1: "Обычный", 4: "Рейтинговый"}
 THIRTY_DAYS = 30 * 24 * 60 * 60
+
+SIGNATURE_MIN_MATCHES = 5
+SIGNATURE_MIN_SHARE = 0.10
+CONFIDENCE_Z = 1.96
 
 
 
@@ -81,7 +86,7 @@ def build_summary(history: list[dict]) -> dict:
     }
 
 
-def build_top_heroes(history: list[dict], heroes: dict, limit: int = 5) -> list[dict]:
+def build_hero_stats(history: list[dict], heroes: dict) -> list[dict]:
     by_hero = defaultdict(lambda: {"matches": 0, "wins": 0, "kills": 0, "deaths": 0, "assists": 0})
     for m in history:
         s = by_hero[m["hero_id"]]
@@ -95,7 +100,7 @@ def build_top_heroes(history: list[dict], heroes: dict, limit: int = 5) -> list[
         by_hero.items(),
         key=lambda item: (item[1]["matches"], item[1]["wins"] / item[1]["matches"]),
         reverse=True,
-    )[:limit]
+    )
     return [
         {
             "hero_id": hero_id,
@@ -103,6 +108,7 @@ def build_top_heroes(history: list[dict], heroes: dict, limit: int = 5) -> list[
             "image": heroes.get(hero_id, {}).get("image"),
             "slug": heroes.get(hero_id, {}).get("slug"),
             "matches": s["matches"],
+            "wins": s["wins"],
             "win_rate": round(s["wins"] / s["matches"] * 100, 1),
             "kda": kda(s["kills"], s["deaths"], s["assists"]),
         }
@@ -110,13 +116,38 @@ def build_top_heroes(history: list[dict], heroes: dict, limit: int = 5) -> list[
     ]
 
 
-def build_signature_hero(top_heroes: list[dict], heroes: dict, total_matches: int) -> dict | None:
-    if not top_heroes:
+def confident_win_rate(wins: int, matches: int, z: float = CONFIDENCE_Z) -> float:
+    if matches == 0:
+        return 0.0
+    p = wins / matches
+    z2 = z * z
+    center = p + z2 / (2 * matches)
+    spread = z * math.sqrt(p * (1 - p) / matches + z2 / (4 * matches * matches))
+    return (center - spread) / (1 + z2 / matches)
+
+
+def pick_signature(hero_stats: list[dict], total_matches: int) -> tuple[dict, str] | None:
+    if not hero_stats or total_matches == 0:
         return None
-    best = top_heroes[0]
+
+    min_matches = max(SIGNATURE_MIN_MATCHES, SIGNATURE_MIN_SHARE * total_matches)
+    candidates = [h for h in hero_stats if h["matches"] >= min_matches]
+    if not candidates:
+        return hero_stats[0], "most_played"
+
+    best = max(candidates, key=lambda h: (confident_win_rate(h["wins"], h["matches"]), h["matches"]))
+    return best, "best_main"
+
+
+def build_signature_hero(hero_stats: list[dict], heroes: dict, total_matches: int) -> dict | None:
+    picked = pick_signature(hero_stats, total_matches)
+    if picked is None:
+        return None
+    best, reason = picked
     hero = heroes.get(best["hero_id"], {})
     return {
         **best,
+        "reason": reason,
         "card": hero.get("card"),
         "slug": hero.get("slug"),
         "color": hero.get("color"),
@@ -159,14 +190,14 @@ async def get_player(account_id: int):
     }
     profile.pop("matches_30d", None)
 
-    top_heroes = build_top_heroes(history, heroes)
+    hero_stats = build_hero_stats(history, heroes)
 
     return {
         **profile,
         "rank": build_rank(rank, ranks_map),
         "summary": build_summary(history),
-        "signature_hero": build_signature_hero(top_heroes, heroes, len(history)),
-        "top_heroes": top_heroes,
+        "signature_hero": build_signature_hero(hero_stats, heroes, len(history)),
+        "top_heroes": hero_stats[:5],
     }
 
 
