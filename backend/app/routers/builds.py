@@ -171,10 +171,6 @@ POPULAR_MIN_GAMES = 10
 
 
 async def hero_final_build(hero_id: int, items_map: dict) -> dict | None:
-    """Типичная сборка конца матча для героя по последним реальным матчам Ascendant+.
-
-    Сырые матчи весят мегабайты, поэтому в кэш кладём только готовый результат, а не ответ API.
-    """
     start = since(POPULAR_DAYS)
     key = f"final-build:{hero_id}:{start}"
     cached = cache.get(key)
@@ -197,7 +193,7 @@ async def hero_final_build(hero_id: int, items_map: dict) -> dict | None:
     except HTTPException:
         return None
 
-    games = []  # (матч, игрок на этом герое)
+    games = []
     for match in matches:
         player = next((p for p in match.get("players", []) if p.get("hero_id") == hero_id), None)
         if player:
@@ -211,8 +207,25 @@ async def hero_final_build(hero_id: int, items_map: dict) -> dict | None:
             "win_rate": round(wins / len(games) * 100, 1),
             **common_final_build([p for _, p in games], items_map),
         }
-    cache.set(key, result, 3600)  # пустой результат тоже кэшируем, чтобы не дёргать API зря
+    cache.set(key, result, 3600)
     return result or None
+
+
+def popular_info() -> dict:
+    return {
+        "days": POPULAR_DAYS,
+        "rank": MIN_RANK_NAME,
+        "min_duration_min": POPULAR_MIN_DURATION_S // 60,
+        "min_cost": MIN_COST,
+    }
+
+
+async def hero_id_by_slug(slug: str) -> int:
+    heroes = await api.get_heroes_map()
+    hero_id = next((hero_id for hero_id, h in heroes.items() if h["slug"] == slug), None)
+    if hero_id is None:
+        raise HTTPException(404, "Герой не найден")
+    return hero_id
 
 
 @router.get("/popular")
@@ -226,20 +239,18 @@ async def popular_builds(limit: int = Query(5, ge=1, le=10)):
         for hero_id, build in zip(hero_ids, builds)
         if build and build["core"]
     ]
-    return {
-        "days": POPULAR_DAYS,
-        "rank": MIN_RANK_NAME,
-        "min_duration_min": POPULAR_MIN_DURATION_S // 60,
-        "min_cost": MIN_COST,
-        "items": items,
-    }
+    return {**popular_info(), "items": items}
+
+
+@router.get("/heroes/{slug}/final")
+async def hero_popular_build(slug: str):
+    hero_id, items_map = await asyncio.gather(hero_id_by_slug(slug), api.get_items_map())
+    build = await hero_final_build(hero_id, items_map)
+    return {**popular_info(), "build": build if build and build["core"] else None}
 
 @router.get("/heroes/{slug}/matches")
 async def hero_recent_matches(slug: str):
-    heroes = await api.get_heroes_map()
-    hero_id = next((hero_id for hero_id, h in heroes.items() if h["slug"] == slug), None)
-    if hero_id is None:
-        raise HTTPException(404, "Герой не найден")
+    hero_id = await hero_id_by_slug(slug)
 
     params = {**MATCH_PARAMS, "hero_ids": hero_id, "min_unix_timestamp": since(META_DAYS), "limit": MATCHES_LIMIT}
     matches = await api.get_json("/v1/matches/metadata", params, ttl=300, timeout=60)
