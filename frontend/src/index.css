@@ -1254,6 +1254,11 @@ a.match-row {
   line-height: 1.1;
 }
 
+
+.signature-reason {
+  margin-top: -10px;
+}
+
 .signature-stats {
   display: flex;
   flex-wrap: wrap;

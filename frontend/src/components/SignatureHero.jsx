@@ -1,6 +1,11 @@
 import { Link } from "react-router-dom";
 import { formatPercent, winRateClass } from "../utils/format.js";
 
+const REASONS = {
+  best_main: "Лучший результат среди основных героев",
+  most_played: "Больше всего матчей",
+};
+
 export default function SignatureHero({ hero }) {
   return (
     <div className="signature">
@@ -11,6 +16,7 @@ export default function SignatureHero({ hero }) {
       <div className="signature-info">
         <div className="signature-label">Сигнатурный герой</div>
         <div className="signature-name">{hero.name}</div>
+        {REASONS[hero.reason] && <div className="signature-reason muted small">{REASONS[hero.reason]}</div>}
 
         <div className="signature-stats">
           <div>
