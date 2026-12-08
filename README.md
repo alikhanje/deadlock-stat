@@ -155,6 +155,7 @@ cd backend
 | `GET /api/heroes/rising` | Герои, прибавившие в винрейте после последнего патча (сравнение с неделей до него) |
 | `GET /api/builds/meta` | Тир-лист героев (Ascendant+, 7 дней) |
 | `GET /api/builds/recent?limit=5` | Последние матчи Ascendant+ и сборка самого богатого игрока |
+| `GET /api/builds/popular?limit=5` | Частые предметы от 3200 душ в инвентаре к концу матча: последние 100 игр Ascendant+ от 25 минут за 7 дней, случайные герои |
 | `GET /api/builds/heroes/{slug}` | Предметы героя по стадиям игры |
 | `GET /api/builds/heroes/{slug}/matches` | Последние игры на герое на высоких рангах |
 | `GET /api/patches` | Все патчи (текст разобран в безопасные блоки, тип `major`/`minor`) |
