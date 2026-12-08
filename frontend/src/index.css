@@ -1215,7 +1215,7 @@ a.match-row {
 
 .signature-art {
   position: relative;
-  aspect-ratio: 280 / 380;
+  min-height: 271px;
   background: linear-gradient(to bottom, rgba(var(--hero-rgb, 221, 102, 56), 0.45), rgba(var(--hero-rgb, 221, 102, 56), 0.1) 75%);
 }
 
@@ -1282,6 +1282,10 @@ a.match-row {
 @media (max-width: 640px) {
   .signature {
     grid-template-columns: 120px 1fr;
+  }
+
+  .signature-art {
+    min-height: 163px;
   }
 
   .signature-info {
