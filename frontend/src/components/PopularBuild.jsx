@@ -17,22 +17,22 @@ function BuildItem({ item, size, showMinute }) {
   );
 }
 
-export default function PopularBuild({ build }) {
-  const { hero } = build;
-
+export default function PopularBuild({ build, hero = build.hero, showHero = true }) {
   return (
-    <li className="popular-build" style={{ "--hero-rgb": (hero.color ?? [221, 102, 56]).join(", ") }}>
-      <div className="popular-build-head">
-        <Link to={`/builds/${hero.slug}`} className="popular-build-hero" title={`Сборки на ${hero.name}`}>
-          <HeroIcon name={hero.name} image={hero.image} size={40} />
-        </Link>
-        <div className="popular-build-title">
-          <Link to={`/builds/${hero.slug}`} className="popular-build-name hero-name-link">
-            {hero.name}
+    <li className="popular-build" style={{ "--hero-rgb": (hero?.color ?? [221, 102, 56]).join(", ") }}>
+      {showHero && (
+        <div className="popular-build-head">
+          <Link to={`/builds/${hero.slug}`} className="popular-build-hero" title={`Сборки на ${hero.name}`}>
+            <HeroIcon name={hero.name} image={hero.image} size={40} />
           </Link>
-          <div className="small muted">чаще всего в инвентаре к концу матча</div>
+          <div className="popular-build-title">
+            <Link to={`/builds/${hero.slug}`} className="popular-build-name hero-name-link">
+              {hero.name}
+            </Link>
+            <div className="small muted">чаще всего в инвентаре к концу матча</div>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="final-build">
         <ol className="final-build-core" aria-label="Основная сборка в порядке покупки">

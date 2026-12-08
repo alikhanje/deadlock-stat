@@ -380,6 +380,11 @@ h3 {
   list-style: none;
 }
 
+
+.hero-popular-build {
+  margin-bottom: 36px;
+}
+
 .popular-build {
   display: grid;
   gap: 12px;

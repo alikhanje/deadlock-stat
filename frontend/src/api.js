@@ -58,6 +58,10 @@ export function fetchHeroBuild(slug) {
   return getJson(`/api/builds/heroes/${slug}`);
 }
 
+export function fetchHeroPopularBuild(slug) {
+  return getJson(`/api/builds/heroes/${slug}/final`);
+}
+
 export function fetchHeroBuildMatches(slug) {
   return getJson(`/api/builds/heroes/${slug}/matches`);
 }

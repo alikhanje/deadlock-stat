@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { fetchHeroBuild, fetchHeroBuildMatches } from "../api.js";
+import { fetchHeroBuild, fetchHeroBuildMatches, fetchHeroPopularBuild } from "../api.js";
 import HeroBackdrop from "../components/HeroBackdrop.jsx";
 import ItemIcon from "../components/ItemIcon.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
+import PopularBuild from "../components/PopularBuild.jsx";
 import RecentMatch from "../components/RecentMatch.jsx";
 import TierBadge from "../components/TierBadge.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
@@ -49,17 +50,26 @@ export default function BuildHero() {
   const [matches, setMatches] = useState(null);
   const [matchesError, setMatchesError] = useState(null);
 
+  const [popular, setPopular] = useState(null);
+  const [popularError, setPopularError] = useState(null);
+
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
     setMatches(null);
     setMatchesError(null);
+    setPopular(null);
+    setPopularError(null);
 
     fetchHeroBuild(heroSlug)
       .then((data) => !cancelled && setBuild(data))
       .catch((err) => !cancelled && setError(err.message))
       .finally(() => !cancelled && setLoading(false));
+
+    fetchHeroPopularBuild(heroSlug)
+      .then((data) => !cancelled && setPopular(data))
+      .catch((err) => !cancelled && setPopularError(err.message));
 
     fetchHeroBuildMatches(heroSlug)
       .then((data) => !cancelled && setMatches(data.items))
@@ -112,6 +122,19 @@ export default function BuildHero() {
           </div>
         </div>
       </div>
+
+      <h2 className="section-title">Популярная сборка</h2>
+      {popularError ? (
+        <p className="status error">Не удалось загрузить сборку: {popularError}</p>
+      ) : popular === null ? (
+        <LoadingEye label="Собираем сборку" compact />
+      ) : popular.build === null ? (
+        <p className="status">Мало свежих длинных матчей на этом герое, чтобы собрать сборку.</p>
+      ) : (
+        <ul className="popular-builds hero-popular-build">
+          <PopularBuild build={popular.build} hero={hero} showHero={false} />
+        </ul>
+      )}
 
       <h2 className="section-title">
         Предметы <span className="muted small">процент матчей, где предмет купили, и винрейт с ним</span>
