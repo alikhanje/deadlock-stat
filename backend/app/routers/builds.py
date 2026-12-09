@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Query
 from app import cache
 from app import deadlock_client as api
 from app.hero_builds import MIN_COST, common_final_build
+from app.hero_roles import group_by_roles
 from app.meta import build_item_stages, rate_heroes
 from app.routers.matches import final_items, item_timeline
 from app.routers.players import build_rank, optional
@@ -61,7 +62,15 @@ async def get_meta() -> list[dict]:
 
 @router.get("/meta")
 async def meta():
-    return {"rank": MIN_RANK_NAME, "days": META_DAYS, "heroes": await get_meta()}
+    heroes = await get_meta()
+    categories, unknown = group_by_roles(heroes)
+    return {
+        "rank": MIN_RANK_NAME,
+        "days": META_DAYS,
+        "heroes": heroes,
+        "categories": categories,
+        "unknown_role_names": unknown,
+    }
 
 
 @router.get("/heroes/{slug}")
