@@ -18,6 +18,13 @@ export function fetchSummary() {
   return getJson("/api/heroes/summary");
 }
 
+export const DEFAULT_REGION = "Europe";
+
+export function fetchLeaderboard(region = DEFAULT_REGION, offset = 0, limit = 100) {
+  const params = new URLSearchParams({ region, offset, limit });
+  return getJson(`/api/leaderboard?${params}`);
+}
+
 export function fetchHeroRanks() {
   return getJson("/api/heroes/ranks");
 }

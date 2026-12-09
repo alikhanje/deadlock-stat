@@ -754,6 +754,81 @@ h3 {
 }
 
 
+.leaderboard-table td {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.leaderboard-place {
+  width: 56px;
+  color: var(--muted);
+}
+
+.leaderboard-place.top-1 {
+  color: var(--yellow);
+}
+
+.leaderboard-place.top-2 {
+  color: var(--beige);
+}
+
+.leaderboard-place.top-3 {
+  color: var(--weapon);
+}
+
+.leaderboard-name {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.leaderboard-avatar-empty {
+  border: 1px dashed var(--border);
+  background: transparent;
+}
+
+.leaderboard-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-label);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.leaderboard-heroes {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.leaderboard-heroes a {
+  display: block;
+  line-height: 0;
+}
+
+.leaderboard-heroes a:hover .hero-icon {
+  outline: 1px solid var(--accent);
+}
+
+.home-leaderboard .rank-filter {
+  margin-bottom: 12px;
+}
+
+.home-leaderboard .table-wrap {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .leaderboard-name {
+    max-width: 120px;
+  }
+
+  .leaderboard-rank span {
+    display: none;
+  }
+}
+
+
 @media (max-width: 640px) {
   .player-head {
     gap: 14px;
@@ -881,7 +956,7 @@ h3 {
   outline-offset: 1px;
 }
 
-.table-wrap.is-updating {
+.is-updating {
   opacity: 0.5;
   transition: opacity 0.15s;
 }

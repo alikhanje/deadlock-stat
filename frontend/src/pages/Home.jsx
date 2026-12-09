@@ -1,11 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchLatestPatch, fetchPopularBuilds, fetchRecentBuilds, fetchRisingHeroes, fetchSummary } from "../api.js";
+import {
+  DEFAULT_REGION,
+  fetchLatestPatch,
+  fetchLeaderboard,
+  fetchPopularBuilds,
+  fetchRecentBuilds,
+  fetchRisingHeroes,
+  fetchSummary,
+} from "../api.js";
+import LeaderboardTable from "../components/LeaderboardTable.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
 import PatchKind from "../components/PatchKind.jsx";
 import PlayerSearch from "../components/PlayerSearch.jsx";
 import PopularBuild from "../components/PopularBuild.jsx";
 import RecentMatch from "../components/RecentMatch.jsx";
+import RegionPicker from "../components/RegionPicker.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
 import { daysAgo, formatChange, formatCompact, formatDate, formatPercent } from "../utils/format.js";
 
@@ -107,6 +117,41 @@ function PopularBuilds() {
   );
 }
 
+const LEADERBOARD_PREVIEW = 10;
+
+function LeaderboardPreview() {
+  const [region, setRegion] = useState(DEFAULT_REGION);
+  const [state, setState] = useState({ data: null, error: null, loading: true });
+
+  useEffect(() => {
+    let cancelled = false;
+    setState((current) => ({ ...current, loading: current.data === null, error: null }));
+    fetchLeaderboard(region, 0, LEADERBOARD_PREVIEW)
+      .then((data) => !cancelled && setState({ data, error: null, loading: false }))
+      .catch((err) => !cancelled && setState({ data: null, error: err.message, loading: false }));
+    return () => {
+      cancelled = true;
+    };
+  }, [region]);
+
+  const linkTo = region === DEFAULT_REGION ? "/leaderboard" : `/leaderboard?region=${region}`;
+  const updating = state.data !== null && state.data.region !== region;
+
+  return (
+    <div className="home-section home-leaderboard">
+      <SectionHead title="Лидерборд" to={linkTo} linkText="Весь лидерборд">
+        Топ-{LEADERBOARD_PREVIEW} игроков региона по версии Valve — обновляется раз в час
+      </SectionHead>
+      {state.data && <RegionPicker regions={state.data.regions} region={region} onChange={setRegion} />}
+      <SectionBody state={state} label="Загружаем лидерборд" empty={state.data?.items.length === 0 && "В этом регионе лидерборд пока пуст."}>
+        <div className={updating ? "is-updating" : undefined}>
+          <LeaderboardTable rows={state.data?.items ?? []} />
+        </div>
+      </SectionBody>
+    </div>
+  );
+}
+
 function WelcomeBanner() {
   const summary = useData(fetchSummary);
   const matches = summary.data?.matches;
@@ -180,6 +225,8 @@ export default function Home() {
           </ul>
         </SectionBody>
       </div>
+
+      <LeaderboardPreview />
 
       <PopularBuilds />
 

@@ -7,12 +7,14 @@ import NotFound from "./pages/NotFound.jsx";
 import Player from "./pages/Player.jsx";
 import Match from "./pages/Match.jsx";
 import BuildHero from "./pages/BuildHero.jsx";
+import Leaderboard from "./pages/Leaderboard.jsx";
 import { InitialLoadProvider } from "./initialLoad.jsx";
 
 const TABS = [
   { to: "/", label: "Главная" },
   { to: "/heroes", label: "Герои" },
   { to: "/builds", label: "Сборки" },
+  { to: "/leaderboard", label: "Лидерборд" },
   { to: "/patches", label: "Патчи" },
 ];
 
@@ -41,6 +43,7 @@ export default function App() {
           <Route path="/heroes" element={<Heroes />} />
           <Route path="/builds" element={<Builds />} />
           <Route path="/builds/:heroSlug" element={<BuildHero />} />
+          <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/patches" element={<Patches />} />
           <Route path="/player/:accountId" element={<Player />} />
           <Route path="/match/:matchId" element={<Match />} />
