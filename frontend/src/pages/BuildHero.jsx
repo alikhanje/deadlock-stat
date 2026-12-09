@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { fetchHeroBuild, fetchHeroBuildMatches, fetchHeroPopularBuild } from "../api.js";
+import { fetchHeroAbilityOrder, fetchHeroBuild, fetchHeroBuildMatches, fetchHeroPopularBuild } from "../api.js";
+import AbilityOrder from "../components/AbilityOrder.jsx";
 import HeroBackdrop from "../components/HeroBackdrop.jsx";
 import ItemIcon from "../components/ItemIcon.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
@@ -53,6 +54,9 @@ export default function BuildHero() {
   const [popular, setPopular] = useState(null);
   const [popularError, setPopularError] = useState(null);
 
+  const [abilities, setAbilities] = useState(null);
+  const [abilitiesError, setAbilitiesError] = useState(null);
+
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -61,6 +65,8 @@ export default function BuildHero() {
     setMatchesError(null);
     setPopular(null);
     setPopularError(null);
+    setAbilities(null);
+    setAbilitiesError(null);
 
     fetchHeroBuild(heroSlug)
       .then((data) => !cancelled && setBuild(data))
@@ -70,6 +76,10 @@ export default function BuildHero() {
     fetchHeroPopularBuild(heroSlug)
       .then((data) => !cancelled && setPopular(data))
       .catch((err) => !cancelled && setPopularError(err.message));
+
+    fetchHeroAbilityOrder(heroSlug)
+      .then((data) => !cancelled && setAbilities(data))
+      .catch((err) => !cancelled && setAbilitiesError(err.message));
 
     fetchHeroBuildMatches(heroSlug)
       .then((data) => !cancelled && setMatches(data.items))
@@ -134,6 +144,19 @@ export default function BuildHero() {
         <ul className="popular-builds hero-popular-build">
           <PopularBuild build={popular.build} hero={hero} showHero={false} />
         </ul>
+      )}
+
+      <h2 className="section-title">
+        Порядок прокачки <span className="muted small">самый частый путь, по шагам</span>
+      </h2>
+      {abilitiesError ? (
+        <p className="status error">Не удалось загрузить порядок прокачки: {abilitiesError}</p>
+      ) : abilities === null ? (
+        <LoadingEye label="Считаем прокачку" compact />
+      ) : abilities.order === null || abilities.abilities.length === 0 ? (
+        <p className="status">Мало матчей, чтобы определить порядок прокачки.</p>
+      ) : (
+        <AbilityOrder abilities={abilities.abilities} order={abilities.order} />
       )}
 
       <h2 className="section-title">

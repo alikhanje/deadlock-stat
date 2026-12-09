@@ -381,6 +381,112 @@ h3 {
 }
 
 
+
+.ability-order {
+  margin-bottom: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.ability-order-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-label);
+  font-size: 17px;
+}
+
+.ability-order-summary strong {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ability-grid-wrap {
+  padding: 12px 18px 14px;
+  overflow-x: auto;
+}
+
+.ability-grid {
+  border-collapse: separate;
+  border-spacing: 5px;
+  margin: -5px;
+}
+
+.ability-grid th {
+  padding-right: 14px;
+  font-family: var(--font-label);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ability-grid td {
+  padding: 0;
+}
+
+.ability-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 170px;
+}
+
+.ability-label img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.ability-cell {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.03);
+  font-family: var(--font-label);
+  font-weight: 700;
+}
+
+.ability-cell.filled {
+  border: 1px solid var(--slot-color);
+  background: color-mix(in srgb, var(--slot-color) 22%, transparent);
+  color: var(--text);
+  cursor: default;
+}
+
+.ability-slot-1 { --slot-color: var(--cyan); }
+.ability-slot-2 { --slot-color: var(--vitality); }
+.ability-slot-3 { --slot-color: var(--spirit); }
+.ability-slot-4 { --slot-color: var(--accent); }
+
+.ability-took th,
+.ability-took td {
+  padding-top: 4px;
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.ability-took th {
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  .ability-label {
+    min-width: 0;
+  }
+
+  .ability-label span {
+    display: none;
+  }
+}
+
 .hero-popular-build {
   margin-bottom: 36px;
 }
