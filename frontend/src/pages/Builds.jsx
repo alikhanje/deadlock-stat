@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchMeta } from "../api.js";
-import HeroIcon from "../components/HeroIcon.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
+import RoleColumn from "../components/RoleColumn.jsx";
 import TierBadge from "../components/TierBadge.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
 import { formatPercent, winRateClass } from "../utils/format.js";
-
-const TIERS = ["S", "A", "B", "C", "D"];
 
 function TopHeroCard({ hero }) {
   return (
@@ -25,21 +23,6 @@ function TopHeroCard({ hero }) {
   );
 }
 
-function HeroChip({ hero }) {
-  return (
-    <Link to={`/builds/${hero.slug}`} className="hero-chip">
-      <HeroIcon name={hero.name} image={hero.image} size={40} />
-      <div className="hero-chip-text">
-        <div className="hero-chip-name">{hero.name}</div>
-        <div className="small">
-          <span className="hero-chip-rating">{hero.rating}</span>
-          <span className="muted"> · </span>
-          <span className={winRateClass(hero.win_rate)}>{formatPercent(hero.win_rate)}</span>
-        </div>
-      </div>
-    </Link>
-  );
-}
 
 export default function Builds() {
   const [meta, setMeta] = useState(null);
@@ -62,6 +45,7 @@ export default function Builds() {
   if (error) return <p className="status error">Не удалось загрузить: {error}</p>;
 
   const top = meta.heroes.slice(0, 5);
+  const heroesById = Object.fromEntries(meta.heroes.map((hero) => [hero.hero_id, hero]));
 
   return (
     <section>
@@ -80,22 +64,15 @@ export default function Builds() {
         ))}
       </div>
 
-      <h2 className="section-title">Тир-лист</h2>
-      <div className="tier-list">
-        {TIERS.map((tier) => {
-          const heroes = meta.heroes.filter((h) => h.tier === tier);
-          if (heroes.length === 0) return null;
-          return (
-            <div key={tier} className={`tier-row tier-${tier.toLowerCase()}`}>
-              <div className="tier-row-letter">{tier}</div>
-              <div className="tier-row-heroes">
-                {heroes.map((hero) => (
-                  <HeroChip key={hero.hero_id} hero={hero} />
-                ))}
-              </div>
-            </div>
-          );
-        })}
+      <h2 className="section-title">Тир-лист по ролям</h2>
+      <div className="role-columns">
+        {meta.categories.map((category) => (
+          <RoleColumn
+            key={category.key}
+            category={category}
+            heroes={category.hero_ids.map((id) => heroesById[id]).filter(Boolean)}
+          />
+        ))}
       </div>
     </section>
   );

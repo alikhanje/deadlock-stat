@@ -19,6 +19,11 @@ export function formatCompact(value) {
   return new Intl.NumberFormat("ru-RU", { notation: "compact", maximumFractionDigits: 1 }).format(value);
 }
 
+// 8800 → «8.8K», 806 → «806» — коротко для тесных мест
+export function formatShortNumber(value) {
+  return value >= 1000 ? (value / 1000).toFixed(1) + "K" : String(value);
+}
+
 export function formatSouls(value) {
   return value >= 1000 ? (value / 1000).toFixed(1) + "k" : String(value);
 }

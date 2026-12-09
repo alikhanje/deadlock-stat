@@ -1469,70 +1469,188 @@ a.match-row {
   line-height: 1.15;
 }
 
-.tier-list {
+.role-columns {
+  position: relative;
+  left: 50%;
+  width: min(1480px, calc(100vw - 48px));
+  transform: translateX(-50%);
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0;
   margin-bottom: 40px;
-}
-
-.tier-row {
-  display: grid;
-  grid-template-columns: 64px 1fr;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   overflow: hidden;
 }
 
-.tier-row-letter {
-  display: grid;
-  place-items: center;
-  background: var(--tier-color);
-  color: var(--bg);
-  font-family: var(--font-display);
-  font-size: 30px;
-  font-weight: 800;
+.role-column {
+  min-width: 0;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin: 0 -1px -1px 0;
 }
 
-.tier-row-heroes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 6px;
-  padding: 8px;
-}
-
-.hero-chip {
+.role-column-head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 8px;
-  border-radius: var(--radius);
-  color: inherit;
-  text-decoration: none;
-  font-family: var(--font-label);
+  padding: 14px 16px 4px;
 }
 
-.hero-chip:hover {
+.role-column-head h3 {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 20px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.role-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  color: var(--accent);
+}
+
+.role-spirit_carry { color: var(--spirit); }
+.role-gun_carry { color: var(--weapon); }
+.role-support { color: var(--cyan); }
+.role-tank { color: var(--vitality); }
+.role-flex { color: var(--beige); }
+
+.role-more {
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.role-more:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.role-column-legend {
+  padding: 0 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.role-heroes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role-heroes li + li {
+  border-top: 1px solid var(--border);
+}
+
+.role-hero {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  grid-template-areas:
+    "art body badge"
+    "art bar bar";
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 6px;
+  padding: 10px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.role-hero:hover {
   background: var(--surface-hover);
 }
 
-.hero-chip-text {
+.role-hero:hover .role-hero-name {
+  color: var(--accent);
+}
+
+.role-hero-art {
+  grid-area: art;
+  position: relative;
+  line-height: 0;
+}
+
+.role-hero-art img {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius);
+  object-fit: cover;
+  background: var(--surface-hover);
+}
+
+.role-hero-place {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 18px;
+  padding: 1px 4px;
+  border-radius: var(--radius) 0 var(--radius) 0;
+  background: rgba(0, 0, 0, 0.75);
+  color: var(--text);
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.role-hero-body {
+  grid-area: body;
+  display: grid;
   min-width: 0;
 }
 
-.hero-chip-name {
-  font-size: 16px;
-  font-weight: 500;
-  white-space: nowrap;
+.role-hero-name {
   overflow: hidden;
+  font-family: var(--font-label);
+  font-size: 17px;
+  font-weight: 500;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.hero-chip-rating {
-  color: var(--tier-color);
-  font-weight: 600;
+.role-hero-stats {
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
 }
 
+.role-hero .tier-badge {
+  grid-area: badge;
+  align-self: center;
+}
+
+.role-hero .tier-rating {
+  font-size: 15px;
+}
+
+.role-hero-bar {
+  grid-area: bar;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.role-hero-bar span {
+  display: block;
+  height: 100%;
+  background: var(--tier-color);
+}
 
 .back-link {
   display: inline-block;
