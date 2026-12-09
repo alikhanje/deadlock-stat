@@ -18,5 +18,5 @@ def test_lineup_splits_allies_and_enemies_and_marks_player():
 def test_lineup_unknown_hero_and_numeric_teams():
     players = [{"hero_id": 99, "team": 0, "player_slot": 1}, {"hero_id": 1, "team": 1, "player_slot": 2}]
     lineup = match_lineup({"players": players}, players[0], HEROES)
-    assert lineup["allies"] == [{"name": "Герой 99", "slug": None, "image": None, "is_player": True}]
+    assert lineup["allies"] == [{"name": "#99", "slug": None, "image": None, "is_player": True}]
     assert lineup["enemies"][0]["slug"] == "haze"

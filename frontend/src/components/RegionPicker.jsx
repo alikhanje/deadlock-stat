@@ -1,8 +1,10 @@
 import { memo } from "react";
+import { useI18n } from "../i18n.jsx";
 
 function RegionPicker({ regions, region, onChange }) {
+  const { t } = useI18n();
   return (
-    <div className="rank-filter" role="group" aria-label="Регион">
+    <div className="rank-filter" role="group" aria-label={t("region.label")}>
       {regions.map((item) => (
         <button
           key={item.id}
@@ -10,7 +12,7 @@ function RegionPicker({ regions, region, onChange }) {
           className={"rank-chip" + (item.id === region ? " active" : "")}
           onClick={() => onChange(item.id)}
         >
-          {item.name}
+          {t(`region.${item.id}`)}
         </button>
       ))}
     </div>

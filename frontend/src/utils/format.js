@@ -1,3 +1,5 @@
+import { getLocale, translate } from "../i18n.jsx";
+
 export function winRateClass(winRate) {
   if (winRate >= 52) return "good";
   if (winRate <= 48) return "bad";
@@ -16,7 +18,7 @@ export function formatDuration(seconds) {
 
 
 export function formatCompact(value) {
-  return new Intl.NumberFormat("ru-RU", { notation: "compact", maximumFractionDigits: 1 }).format(value);
+  return new Intl.NumberFormat(getLocale(), { notation: "compact", maximumFractionDigits: 1 }).format(value);
 }
 
 // 8800 → «8.8K», 806 → «806» — коротко для тесных мест
@@ -28,16 +30,21 @@ export function formatSouls(value) {
   return value >= 1000 ? (value / 1000).toFixed(1) + "k" : String(value);
 }
 
+// 1358322 → «1 358 322» (RU) или «1,358,322» (EN)
+export function formatNumber(value) {
+  return value.toLocaleString(getLocale());
+}
+
 export function formatDate(isoDate) {
-  return new Date(isoDate).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+  return new Date(isoDate).toLocaleDateString(getLocale(), { day: "numeric", month: "long", year: "numeric" });
 }
 
 
 export function daysAgo(isoDate) {
   const days = Math.floor((Date.now() - Date.parse(isoDate)) / 86400000);
-  if (days <= 0) return "сегодня";
-  if (days === 1) return "вчера";
-  return `${days} дн. назад`;
+  if (days <= 0) return translate("common.today");
+  if (days === 1) return translate("common.yesterday");
+  return translate("common.daysAgo", { n: days });
 }
 
 export function formatChange(value) {
@@ -47,8 +54,8 @@ export function formatChange(value) {
 
 export function timeAgo(unixSeconds) {
   const diff = Date.now() / 1000 - unixSeconds;
-  if (diff < 3600) return `${Math.max(1, Math.floor(diff / 60))} мин назад`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} ч назад`;
-  if (diff < 86400 * 7) return `${Math.floor(diff / 86400)} дн назад`;
-  return new Date(unixSeconds * 1000).toLocaleDateString("ru-RU");
+  if (diff < 3600) return translate("common.minAgo", { n: Math.max(1, Math.floor(diff / 60)) });
+  if (diff < 86400) return translate("common.hoursAgo", { n: Math.floor(diff / 3600) });
+  if (diff < 86400 * 7) return translate("common.daysAgo", { n: Math.floor(diff / 86400) });
+  return new Date(unixSeconds * 1000).toLocaleDateString(getLocale());
 }

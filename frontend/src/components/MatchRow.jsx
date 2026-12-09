@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import HeroIcon from "./HeroIcon.jsx";
 import { formatDuration, formatSouls, timeAgo } from "../utils/format.js";
+import { useI18n } from "../i18n.jsx";
 
 export default function MatchRow({ match, accountId }) {
+  const { t } = useI18n();
   const result = match.won ? "win" : "loss";
 
   return (
@@ -12,12 +14,12 @@ export default function MatchRow({ match, accountId }) {
           <HeroIcon name={match.hero_name} image={match.hero_image} size={44} />
           <div>
             <div className="match-hero-name">{match.hero_name}</div>
-            <div className="muted small">{match.mode}</div>
+            <div className="muted small">{t(`mode.${match.mode}`)}</div>
           </div>
         </div>
 
         <div className="match-result">
-          <div className={match.won ? "good" : "bad"}>{match.won ? "Победа" : "Поражение"}</div>
+          <div className={match.won ? "good" : "bad"}>{match.won ? t("common.win") : t("common.loss")}</div>
           <div className="muted small">{timeAgo(match.start_time)}</div>
         </div>
 
@@ -31,12 +33,12 @@ export default function MatchRow({ match, accountId }) {
 
         <div className="match-stat">
           <div className="souls">{formatSouls(match.net_worth)}</div>
-          <div className="muted small">души</div>
+          <div className="muted small">{t("common.souls")}</div>
         </div>
 
         <div className="match-stat">
           <div>{formatDuration(match.duration_s)}</div>
-          <div className="muted small">время</div>
+          <div className="muted small">{t("common.time")}</div>
         </div>
       </Link>
     </li>

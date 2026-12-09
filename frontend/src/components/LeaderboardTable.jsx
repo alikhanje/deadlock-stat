@@ -1,8 +1,10 @@
 import { memo } from "react";
 import { Link } from "react-router-dom";
 import HeroIcon from "./HeroIcon.jsx";
+import { useI18n } from "../i18n.jsx";
 
 function PlayerName({ row }) {
+  const { t } = useI18n();
   const avatar = row.avatar ? (
     <img className="avatar avatar-sm" src={row.avatar} alt="" loading="lazy" />
   ) : (
@@ -11,7 +13,7 @@ function PlayerName({ row }) {
 
   if (!row.account_id) {
     return (
-      <span className="hero-cell" title="Не удалось точно определить аккаунт: у ника много тёзок">
+      <span className="hero-cell" title={t("leaderboard.unresolved")}>
         {avatar}
         <span className="leaderboard-name">{row.name}</span>
       </span>
@@ -26,15 +28,16 @@ function PlayerName({ row }) {
 }
 
 function LeaderboardTable({ rows }) {
+  const { t } = useI18n();
   return (
     <div className="table-wrap leaderboard-wrap">
       <table className="stats-table leaderboard-table">
         <thead>
           <tr>
             <th className="num">#</th>
-            <th>Игрок</th>
-            <th>Ранг</th>
-            <th>Герои</th>
+            <th>{t("leaderboard.player")}</th>
+            <th>{t("leaderboard.rank")}</th>
+            <th>{t("leaderboard.heroes")}</th>
           </tr>
         </thead>
         <tbody>

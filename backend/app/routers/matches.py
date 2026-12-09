@@ -89,7 +89,7 @@ async def get_match(match_id: int):
 
     winning_team = info.get("winning_team")
     teams = {
-        team: {"team": team, "name": TEAM_NAMES.get(team, f"Команда {team}"), "won": team == winning_team, "players": []}
+        team: {"team": team, "name": TEAM_NAMES.get(team, f"#{team}"), "won": team == winning_team, "players": []}
         for team in (0, 1)
     }
 
@@ -97,13 +97,13 @@ async def get_match(match_id: int):
         hero = heroes.get(p["hero_id"], {})
         steam = names.get(p.get("account_id"), {})
         stats = last_stats(p)
-        teams.setdefault(p["team"], {"team": p["team"], "name": f"Команда {p['team']}", "won": False, "players": []})
+        teams.setdefault(p["team"], {"team": p["team"], "name": f"#{p['team']}", "won": False, "players": []})
         teams[p["team"]]["players"].append({
             "account_id": p.get("account_id"),
-            "name": steam.get("personaname") or "Скрытый игрок",
+            "name": steam.get("personaname"),
             "avatar": steam.get("avatar"),
             "hero_id": p["hero_id"],
-            "hero_name": hero.get("name", f"Герой {p['hero_id']}"),
+            "hero_name": hero.get("name", f"#{p['hero_id']}"),
             "hero_image": hero.get("image"),
             "hero_slug": hero.get("slug"),
             "level": p.get("level"),
@@ -129,7 +129,7 @@ async def get_match(match_id: int):
         "match_id": info["match_id"],
         "start_time": info.get("start_time"),
         "duration_s": info.get("duration_s"),
-        "mode": MATCH_MODES.get(info.get("match_mode"), "Другой"),
+        "mode": MATCH_MODES.get(info.get("match_mode"), "other"),
         "winning_team": winning_team,
         # Сначала победители
         "teams": sorted(teams.values(), key=lambda t: not t["won"]),

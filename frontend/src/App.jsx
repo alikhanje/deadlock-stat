@@ -9,16 +9,37 @@ import Match from "./pages/Match.jsx";
 import BuildHero from "./pages/BuildHero.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
 import { InitialLoadProvider } from "./initialLoad.jsx";
+import { LANGUAGES, useI18n } from "./i18n.jsx";
 
 const TABS = [
-  { to: "/", label: "Главная" },
-  { to: "/heroes", label: "Герои" },
-  { to: "/builds", label: "Мета" },
-  { to: "/leaderboard", label: "Лидерборд" },
-  { to: "/patches", label: "Патчи" },
+  { to: "/", label: "nav.home" },
+  { to: "/heroes", label: "nav.heroes" },
+  { to: "/builds", label: "nav.meta" },
+  { to: "/leaderboard", label: "nav.leaderboard" },
+  { to: "/patches", label: "nav.patches" },
 ];
 
+function LanguageSwitch() {
+  const { lang, setLang, t } = useI18n();
+  return (
+    <div className="lang-switch" role="group" aria-label={t("nav.language")}>
+      {LANGUAGES.map((code) => (
+        <button
+          key={code}
+          type="button"
+          className={"lang-option" + (code === lang ? " active" : "")}
+          aria-pressed={code === lang}
+          onClick={() => setLang(code)}
+        >
+          {code.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function App() {
+  const { t } = useI18n();
   return (
     <InitialLoadProvider>
       <header className="site-header">
@@ -30,10 +51,12 @@ export default function App() {
           <nav className="tabs">
             {TABS.map((tab) => (
               <NavLink key={tab.to} to={tab.to} end={tab.to === "/"} className="tab">
-                {tab.label}
+                {t(tab.label)}
               </NavLink>
             ))}
           </nav>
+
+          <LanguageSwitch />
         </div>
       </header>
 

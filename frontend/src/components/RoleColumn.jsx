@@ -1,7 +1,8 @@
 import { memo, useState } from "react";
 import { Link } from "react-router-dom";
 import TierBadge from "./TierBadge.jsx";
-import { formatPercent, formatShortNumber, winRateClass } from "../utils/format.js";
+import { formatNumber, formatPercent, formatShortNumber, winRateClass } from "../utils/format.js";
+import { useI18n } from "../i18n.jsx";
 
 const PREVIEW = 5;
 
@@ -37,6 +38,7 @@ function RoleIcon({ role }) {
 }
 
 function RoleHeroRow({ hero, place }) {
+  const { t } = useI18n();
   return (
     <li>
       <Link to={`/builds/${hero.slug}`} className="role-hero">
@@ -47,7 +49,7 @@ function RoleHeroRow({ hero, place }) {
         <span className="role-hero-body">
           <span className="role-hero-name">{hero.name}</span>
           <span className="role-hero-stats small">
-            <span title={`${hero.matches.toLocaleString("ru-RU")} матчей`}>{formatShortNumber(hero.matches)}</span>
+            <span title={t("common.matchesCount", { n: formatNumber(hero.matches) })}>{formatShortNumber(hero.matches)}</span>
             <span className="muted"> · </span>
             <span className={winRateClass(hero.win_rate)}>{formatPercent(hero.win_rate)}</span>
           </span>
@@ -62,6 +64,7 @@ function RoleHeroRow({ hero, place }) {
 }
 
 function RoleColumn({ category, heroes }) {
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
   const visible = expanded ? heroes : heroes.slice(0, PREVIEW);
 
@@ -69,14 +72,14 @@ function RoleColumn({ category, heroes }) {
     <section className="role-column">
       <div className="role-column-head">
         <RoleIcon role={category.key} />
-        <h3>{category.title}</h3>
+        <h3>{t(`role.${category.key}`)}</h3>
         {heroes.length > PREVIEW && (
           <button type="button" className="role-more" onClick={() => setExpanded(!expanded)}>
-            {expanded ? "Свернуть" : `Все ${heroes.length} →`}
+            {expanded ? t("role.collapse") : t("role.all", { n: heroes.length })}
           </button>
         )}
       </div>
-      <div className="role-column-legend muted small">Матчи · Винрейт · Тир + рейтинг</div>
+      <div className="role-column-legend muted small">{t("role.legend")}</div>
       <ol className="role-heroes">
         {visible.map((hero, index) => (
           <RoleHeroRow key={hero.hero_id} hero={hero} place={index + 1} />

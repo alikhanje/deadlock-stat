@@ -5,11 +5,13 @@ import LeaderboardTable from "../components/LeaderboardTable.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
 import RegionPicker from "../components/RegionPicker.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
+import { useI18n } from "../i18n.jsx";
 
 const PAGE_SIZE = 100;
 
 export default function Leaderboard() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { t } = useI18n();
   const region = searchParams.get("region") || DEFAULT_REGION;
 
   const [rows, setRows] = useState([]);
@@ -56,29 +58,29 @@ export default function Leaderboard() {
       .finally(() => setLoadingMore(false));
   }
 
-  if (loading) return <LoadingEye label="Загружаем лидерборд" />;
-  if (error && rows.length === 0) return <p className="status error">Не удалось загрузить: {error}</p>;
+  if (loading) return <LoadingEye label={t("leaderboard.loading")} />;
+  if (error && rows.length === 0) return <p className="status error">{t("common.loadFailed", { error })}</p>;
 
-  const regionName = regions.find((item) => item.id === region)?.name ?? region;
+  const regionName = t(`region.${region}`);
 
   return (
     <section>
       <div className="page-head">
-        <h1>Лидерборд</h1>
-        <p className="muted">Лучшие игроки региона «{regionName}» по версии Valve</p>
+        <h1>{t("leaderboard.title")}</h1>
+        <p className="muted">{t("leaderboard.subtitle", { region: regionName })}</p>
       </div>
 
       {regions.length > 0 && <RegionPicker regions={regions} region={region} onChange={handleRegionChange} />}
-      {error && <p className="status error">Не удалось загрузить: {error}</p>}
+      {error && <p className="status error">{t("common.loadFailed", { error })}</p>}
 
       <div className={updating ? "is-updating" : undefined} aria-busy={updating}>
-        {rows.length === 0 ? <p className="status">В этом регионе лидерборд пока пуст.</p> : <LeaderboardTable rows={rows} />}
+        {rows.length === 0 ? <p className="status">{t("leaderboard.empty")}</p> : <LeaderboardTable rows={rows} />}
       </div>
 
       {rows.length < total && (
         <div className="load-more">
           <button type="button" className="button button-ghost" onClick={loadMore} disabled={loadingMore}>
-            {loadingMore ? "Загружаем…" : `Показать ещё (${rows.length} из ${total})`}
+            {loadingMore ? t("common.loadingMore") : t("leaderboard.showMore", { shown: rows.length, total })}
           </button>
         </div>
       )}

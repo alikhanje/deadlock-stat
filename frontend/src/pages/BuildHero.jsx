@@ -9,14 +9,16 @@ import PopularBuild from "../components/PopularBuild.jsx";
 import RecentMatch from "../components/RecentMatch.jsx";
 import TierBadge from "../components/TierBadge.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
-import { formatPercent, winRateClass } from "../utils/format.js";
+import { formatNumber, formatPercent, winRateClass } from "../utils/format.js";
+import { useI18n } from "../i18n.jsx";
 
 function ItemStage({ stage }) {
+  const { t } = useI18n();
   return (
     <div className="item-stage">
-      <h3 className="item-stage-title">{stage.title}</h3>
+      <h3 className="item-stage-title">{t(`stage.${stage.key}`)}</h3>
       {stage.items.length === 0 ? (
-        <p className="muted small">Нет данных</p>
+        <p className="muted small">{t("common.noData")}</p>
       ) : (
         <ul className="item-stage-list">
           {stage.items.map((item) => (
@@ -42,6 +44,7 @@ function ItemStage({ stage }) {
 
 export default function BuildHero() {
   const { heroSlug } = useParams();
+  const { t } = useI18n();
 
   const [build, setBuild] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -90,8 +93,8 @@ export default function BuildHero() {
     };
   }, [heroSlug]);
 
-  if (loading) return <LoadingEye label="Загружаем героя" />;
-  if (error) return <p className="status error">Не удалось загрузить: {error}</p>;
+  if (loading) return <LoadingEye label={t("hero.loading")} />;
+  if (error) return <p className="status error">{t("common.loadFailed", { error })}</p>;
 
   const { hero } = build;
   const heroRgb = (hero.color ?? [221, 102, 56]).join(", ");
@@ -101,29 +104,29 @@ export default function BuildHero() {
       <HeroBackdrop key={hero.slug} hero={hero} />
 
       <Link to="/builds" className="back-link">
-        ← Мета героев
+        {t("hero.back")}
       </Link>
 
       <div className="signature build-head">
         <div className="signature-art">{hero.card && <img src={hero.card} alt={hero.name} />}</div>
         <div className="signature-info">
           <div className="signature-label">
-            {build.rank} · {build.days} дней
+            {build.rank} · {t("common.days", { n: build.days })}
           </div>
           <div className="signature-name">{hero.name}</div>
           <TierBadge tier={hero.tier} rating={hero.rating} />
           <div className="signature-stats">
             <div>
               <div className={`stat-value ${winRateClass(hero.win_rate)}`}>{formatPercent(hero.win_rate)}</div>
-              <div className="stat-label">винрейт</div>
+              <div className="stat-label">{t("common.winRate")}</div>
             </div>
             <div>
               <div className="stat-value">{formatPercent(hero.pick_rate)}</div>
-              <div className="stat-label">пикрейт</div>
+              <div className="stat-label">{t("common.pickRate")}</div>
             </div>
             <div>
-              <div className="stat-value">{hero.matches.toLocaleString("ru-RU")}</div>
-              <div className="stat-label">матчей</div>
+              <div className="stat-value">{formatNumber(hero.matches)}</div>
+              <div className="stat-label">{t("common.matches")}</div>
             </div>
             <div>
               <div className="stat-value">{hero.kda.toFixed(2)}</div>
@@ -133,13 +136,13 @@ export default function BuildHero() {
         </div>
       </div>
 
-      <h2 className="section-title">Популярная сборка</h2>
+      <h2 className="section-title">{t("hero.popular")}</h2>
       {popularError ? (
-        <p className="status error">Не удалось загрузить сборку: {popularError}</p>
+        <p className="status error">{t("hero.popularFailed", { error: popularError })}</p>
       ) : popular === null ? (
-        <LoadingEye label="Собираем сборку" compact />
+        <LoadingEye label={t("hero.popularLoading")} compact />
       ) : popular.build === null ? (
-        <p className="status">Мало свежих длинных матчей на этом герое, чтобы собрать сборку.</p>
+        <p className="status">{t("hero.popularEmpty")}</p>
       ) : (
         <ul className="popular-builds hero-popular-build">
           <PopularBuild build={popular.build} hero={hero} showHero={false} />
@@ -147,20 +150,20 @@ export default function BuildHero() {
       )}
 
       <h2 className="section-title">
-        Порядок прокачки <span className="muted small">самый частый путь, по шагам</span>
+        {t("hero.abilities")} <span className="muted small">{t("hero.abilitiesHint")}</span>
       </h2>
       {abilitiesError ? (
-        <p className="status error">Не удалось загрузить порядок прокачки: {abilitiesError}</p>
+        <p className="status error">{t("hero.abilitiesFailed", { error: abilitiesError })}</p>
       ) : abilities === null ? (
-        <LoadingEye label="Считаем прокачку" compact />
+        <LoadingEye label={t("hero.abilitiesLoading")} compact />
       ) : abilities.order === null || abilities.abilities.length === 0 ? (
-        <p className="status">Мало матчей, чтобы определить порядок прокачки.</p>
+        <p className="status">{t("hero.abilitiesEmpty")}</p>
       ) : (
         <AbilityOrder abilities={abilities.abilities} order={abilities.order} />
       )}
 
       <h2 className="section-title">
-        Предметы <span className="muted small">процент матчей, где предмет купили, и винрейт с ним</span>
+        {t("hero.items")} <span className="muted small">{t("hero.itemsHint")}</span>
       </h2>
       <div className="item-stages">
         {build.stages.map((stage) => (
@@ -169,17 +172,14 @@ export default function BuildHero() {
       </div>
 
       <h2 className="section-title">
-        Последние игры{" "}
-        <span className="muted small">
-          {build.rank} · предметы в порядке покупки, приглушены улучшенные и проданные
-        </span>
+        {t("hero.recent")} <span className="muted small">{t("hero.recentHint", { rank: build.rank })}</span>
       </h2>
       {matchesError ? (
-        <p className="status error">Не удалось загрузить матчи: {matchesError}</p>
+        <p className="status error">{t("hero.matchesFailed", { error: matchesError })}</p>
       ) : matches === null ? (
-        <LoadingEye label="Загружаем матчи" compact />
+        <LoadingEye label={t("home.matchesLoading")} compact />
       ) : matches.length === 0 ? (
-        <p className="status">За последние дни нет игр на этом герое на высоких рангах.</p>
+        <p className="status">{t("hero.matchesEmpty")}</p>
       ) : (
         <ul className="match-list">
           {matches.map((match) => (

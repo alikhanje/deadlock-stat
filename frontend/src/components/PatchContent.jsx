@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useI18n } from "../i18n.jsx";
 
 function PatchImage({ src, fallback }) {
   const [current, setCurrent] = useState(src);
@@ -30,6 +31,7 @@ function groupBlocks(blocks) {
 }
 
 export default function PatchContent({ patch }) {
+  const { t } = useI18n();
   const groups = groupBlocks(patch.blocks);
 
   return (
@@ -49,7 +51,7 @@ export default function PatchContent({ patch }) {
       })}
 
       {patch.source === "forum" && (
-        <p className="muted small">Здесь только начало патча — полный текст по ссылке на оригинал.</p>
+        <p className="muted small">{t("patch.forumNote")}</p>
       )}
     </div>
   );

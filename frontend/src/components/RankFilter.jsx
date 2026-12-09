@@ -1,14 +1,16 @@
 import { memo } from "react";
+import { useI18n } from "../i18n.jsx";
 
 function RankFilter({ ranks, tier, onChange }) {
+  const { t } = useI18n();
   return (
-    <div className="rank-filter" role="group" aria-label="Ранг">
+    <div className="rank-filter" role="group" aria-label={t("rank.label")}>
       <button
         type="button"
         className={"rank-chip" + (tier == null ? " active" : "")}
         onClick={() => onChange(null)}
       >
-        Все ранги
+        {t("rank.all")}
       </button>
       {ranks.map((rank) => (
         <button

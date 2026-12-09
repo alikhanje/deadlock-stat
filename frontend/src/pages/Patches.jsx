@@ -5,8 +5,10 @@ import PatchContent from "../components/PatchContent.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
 import PatchKind from "../components/PatchKind.jsx";
 import { daysAgo, formatDate } from "../utils/format.js";
+import { useI18n } from "../i18n.jsx";
 
 function PatchMeta({ patch }) {
+  const { t } = useI18n();
   return (
     <div className="patch-meta">
       <time dateTime={patch.date}>{formatDate(patch.date)}</time>
@@ -16,7 +18,7 @@ function PatchMeta({ patch }) {
         <>
           <span className="muted"> · </span>
           <a href={patch.link} target="_blank" rel="noreferrer">
-            Оригинал ↗
+            {t("patch.original")}
           </a>
         </>
       )}
@@ -25,6 +27,7 @@ function PatchMeta({ patch }) {
 }
 
 export default function Patches() {
+  const { t } = useI18n();
   const [patches, setPatches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -42,9 +45,9 @@ export default function Patches() {
     };
   }, []);
 
-  if (loading) return <LoadingEye label="Загружаем патчи" />;
-  if (error) return <p className="status error">Не удалось загрузить: {error}</p>;
-  if (patches.length === 0) return <p className="status">Патчей пока нет.</p>;
+  if (loading) return <LoadingEye label={t("patches.loading")} />;
+  if (error) return <p className="status error">{t("common.loadFailed", { error })}</p>;
+  if (patches.length === 0) return <p className="status">{t("patches.empty")}</p>;
 
   const [latest, ...older] = patches;
 
@@ -55,26 +58,25 @@ export default function Patches() {
   return (
     <section>
       <div className="page-head">
-        <h1>Патчи</h1>
-        <p className="muted">Обновления Deadlock: последний патч целиком, прошлые — списком ниже.</p>
+        <h1>{t("patches.title")}</h1>
+        <p className="muted">{t("patches.subtitle")}</p>
       </div>
 
       <article className="patch latest-patch">
-        <div className="signature-label">Последний патч</div>
+        <div className="signature-label">{t("patch.latest")}</div>
         <h2 className="patch-title">{latest.title}</h2>
         <PatchMeta patch={latest} />
         <PatchContent patch={latest} />
       </article>
 
       <h2 className="section-title">
-        Прошлые патчи <span className="muted small">{older.length}</span>
+        {t("patches.older")} <span className="muted small">{older.length}</span>
       </h2>
       <ul className="patch-list">
         {older.map((patch) => {
           const isOpen = openId === patch.id;
           return (
             <li key={patch.id} className={`patch ${isOpen ? "open" : ""}`}>
-              {/* aria-expanded подсказывает экранным дикторам, раскрыт ли блок */}
               <button className="patch-toggle" onClick={() => toggle(patch.id)} aria-expanded={isOpen}>
                 <span className="patch-toggle-title">{patch.title}</span>
                 <span className="patch-toggle-date">{formatDate(patch.date)}</span>

@@ -1,9 +1,14 @@
+import { getLang, translate } from "./i18n.jsx";
+
+const ERROR_KEYS = { 404: "error.notFound", 502: "error.badGateway", 503: "error.unavailable" };
+
 async function getJson(url) {
   const response = await fetch(url);
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    const detail = typeof body?.detail === "string" ? body.detail : null;
-    throw new Error(detail ?? `Сервер ответил ${response.status} на запрос ${url}`);
+    // Бэкенд пишет подробности ошибок по-русски — на английском показываем общий текст по коду ответа
+    const detail = getLang() === "ru" && typeof body?.detail === "string" ? body.detail : null;
+    throw new Error(detail ?? translate(ERROR_KEYS[response.status] ?? "error.status", { status: response.status }));
   }
   return response.json();
 }

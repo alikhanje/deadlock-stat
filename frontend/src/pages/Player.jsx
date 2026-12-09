@@ -5,7 +5,8 @@ import HeroIcon from "../components/HeroIcon.jsx";
 import MatchRow from "../components/MatchRow.jsx";
 import SignatureHero from "../components/SignatureHero.jsx";
 import HeroBackdrop from "../components/HeroBackdrop.jsx";
-import { formatPercent, winRateClass } from "../utils/format.js";
+import { formatNumber, formatPercent, winRateClass } from "../utils/format.js";
+import { useI18n } from "../i18n.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
 
@@ -23,6 +24,7 @@ function StatTile({ label, value, className = "" }) {
 
 export default function Player() {
   const { accountId } = useParams();
+  const { t } = useI18n();
 
   const [player, setPlayer] = useState(null);
   const [matches, setMatches] = useState([]);
@@ -69,8 +71,8 @@ export default function Player() {
     }
   }
 
-  if (loading) return <LoadingEye label="Загружаем профиль" />;
-  if (error && !player) return <p className="status error">Не удалось загрузить: {error}</p>;
+  if (loading) return <LoadingEye label={t("player.loading")} />;
+  if (error && !player) return <p className="status error">{t("common.loadFailed", { error })}</p>;
 
   const { summary, rank, top_heroes: topHeroes, signature_hero: signatureHero } = player;
 
@@ -88,7 +90,7 @@ export default function Player() {
         )}
 
         <div className="player-head-info">
-          <h1>{player.name}</h1>
+          <h1>{player.name ?? t("player.fallback", { id: player.account_id })}</h1>
           <div className="player-meta">
             {rank && (
               <span className="rank" style={{ color: rank.color }}>
@@ -98,7 +100,7 @@ export default function Player() {
             )}
             {player.profile_url && (
               <a className="muted" href={player.profile_url} target="_blank" rel="noreferrer">
-                Профиль Steam ↗
+                {t("player.steam")}
               </a>
             )}
           </div>
@@ -106,35 +108,35 @@ export default function Player() {
       </div>
 
       {summary.matches === 0 ? (
-        <p className="status">У этого игрока пока нет матчей в Deadlock.</p>
+        <p className="status">{t("player.noMatches")}</p>
       ) : (
         <>
           <div className="stat-grid">
-            <StatTile label="Матчей" value={summary.matches.toLocaleString("ru-RU")} />
+            <StatTile label={t("player.matches")} value={formatNumber(summary.matches)} />
             <StatTile
-              label="Винрейт"
+              label={t("player.winRate")}
               value={formatPercent(summary.win_rate)}
               className={winRateClass(summary.win_rate)}
             />
             <StatTile label="KDA" value={summary.kda.toFixed(2)} />
             <StatTile
-              label="Ср. K / D / A"
+              label={t("player.avgKda")}
               value={`${summary.avg_kills} / ${summary.avg_deaths} / ${summary.avg_assists}`}
               className="compact"
             />
-            <StatTile label="Игр за месяц" value={summary.last_30d_matches} />
+            <StatTile label={t("player.month")} value={summary.last_30d_matches} />
           </div>
 
           {signatureHero && <SignatureHero hero={signatureHero} />}
 
-          <h2 className="section-title">Любимые герои</h2>
+          <h2 className="section-title">{t("player.favorite")}</h2>
           <div className="table-wrap">
             <table className="stats-table">
               <thead>
                 <tr>
-                  <th>Герой</th>
-                  <th className="num">Матчи</th>
-                  <th className="num">Винрейт</th>
+                  <th>{t("player.hero")}</th>
+                  <th className="num">{t("player.matchesCol")}</th>
+                  <th className="num">{t("player.winRate")}</th>
                   <th className="num">KDA</th>
                 </tr>
               </thead>
@@ -157,7 +159,7 @@ export default function Player() {
           </div>
 
           <h2 className="section-title">
-            Последние матчи <span className="muted small">{matches.length} из {totalMatches}</span>
+            {t("player.recent")} <span className="muted small">{t("player.recentCount", { shown: matches.length, total: totalMatches })}</span>
           </h2>
           <ul className="match-list">
             {matches.map((match) => (
@@ -170,7 +172,7 @@ export default function Player() {
           {matches.length < totalMatches && (
             <div className="load-more">
               <button className="button button-ghost" onClick={loadMore} disabled={loadingMore}>
-                {loadingMore ? "Загружаем…" : "Показать ещё"}
+                {loadingMore ? t("common.loadingMore") : t("common.showMore")}
               </button>
             </div>
           )}

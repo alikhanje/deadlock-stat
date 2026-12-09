@@ -17,7 +17,8 @@ import PopularBuild from "../components/PopularBuild.jsx";
 import RecentMatch from "../components/RecentMatch.jsx";
 import RegionPicker from "../components/RegionPicker.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
-import { daysAgo, formatChange, formatCompact, formatDate, formatPercent } from "../utils/format.js";
+import { daysAgo, formatChange, formatCompact, formatDate, formatNumber, formatPercent } from "../utils/format.js";
+import { useI18n } from "../i18n.jsx";
 
 function useData(fetcher) {
   const [state, setState] = useState({ data: null, error: null });
@@ -65,13 +66,15 @@ function RisingHeroCard({ hero }) {
 }
 
 function SectionBody({ state, label, empty, children }) {
+  const { t } = useI18n();
   if (state.loading) return <LoadingEye label={label} compact />;
-  if (state.error) return <p className="status error">Не удалось загрузить: {state.error}</p>;
+  if (state.error) return <p className="status error">{t("common.loadFailed", { error: state.error })}</p>;
   if (empty) return <p className="status">{empty}</p>;
   return children;
 }
 
 function PopularBuilds() {
+  const { t } = useI18n();
   const [state, setState] = useState({ data: null, error: null, loading: true });
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -90,11 +93,14 @@ function PopularBuilds() {
     <div className="home-section">
       <div className="home-section-head">
         <div>
-          <h2>Популярные сборки</h2>
+          <h2>{t("home.popularTitle")}</h2>
           <p className="muted small">
-            Что реально собирают к концу игры: по последним матчам {state.data?.rank ?? "Ascendant+"} от{" "}
-            {state.data?.min_duration_min ?? 25} минут за {state.data?.days ?? 7} дней, предметы от {state.data?.min_cost ?? 3200} душ.
-            Процент — у скольких игроков предмет был в конце матча, герои выбираются случайно.
+            {t("home.popularHint", {
+              rank: state.data?.rank ?? "Ascendant+",
+              minutes: state.data?.min_duration_min ?? 25,
+              days: state.data?.days ?? 7,
+              cost: state.data?.min_cost ?? 3200,
+            })}
           </p>
         </div>
         <button
@@ -103,10 +109,10 @@ function PopularBuilds() {
           onClick={() => setReloadKey((key) => key + 1)}
           disabled={state.loading}
         >
-          Другие герои ↻
+          {t("home.otherHeroes")}
         </button>
       </div>
-      <SectionBody state={state} label="Подбираем сборки" empty={state.data?.items.length === 0 && "Не удалось подобрать сборки — попробуй ещё раз."}>
+      <SectionBody state={state} label={t("home.popularLoading")} empty={state.data?.items.length === 0 && t("home.popularEmpty")}>
         <ul className="popular-builds">
           {state.data?.items.map((build) => (
             <PopularBuild key={build.hero.slug} build={build} />
@@ -120,6 +126,7 @@ function PopularBuilds() {
 const LEADERBOARD_PREVIEW = 10;
 
 function LeaderboardPreview() {
+  const { t } = useI18n();
   const [region, setRegion] = useState(DEFAULT_REGION);
   const [state, setState] = useState({ data: null, error: null, loading: true });
 
@@ -139,11 +146,11 @@ function LeaderboardPreview() {
 
   return (
     <div className="home-section home-leaderboard">
-      <SectionHead title="Лидерборд" to={linkTo} linkText="Весь лидерборд">
-        Топ-{LEADERBOARD_PREVIEW} игроков региона по версии Valve — обновляется раз в час
+      <SectionHead title={t("nav.leaderboard")} to={linkTo} linkText={t("home.fullLeaderboard")}>
+        {t("home.leaderboardHint", { n: LEADERBOARD_PREVIEW })}
       </SectionHead>
       {state.data && <RegionPicker regions={state.data.regions} region={region} onChange={setRegion} />}
-      <SectionBody state={state} label="Загружаем лидерборд" empty={state.data?.items.length === 0 && "В этом регионе лидерборд пока пуст."}>
+      <SectionBody state={state} label={t("leaderboard.loading")} empty={state.data?.items.length === 0 && t("leaderboard.empty")}>
         <div className={updating ? "is-updating" : undefined}>
           <LeaderboardTable rows={state.data?.items ?? []} />
         </div>
@@ -153,30 +160,30 @@ function LeaderboardPreview() {
 }
 
 function WelcomeBanner() {
+  const { t } = useI18n();
   const summary = useData(fetchSummary);
   const matches = summary.data?.matches;
 
   return (
     <div className="welcome">
       <div className="welcome-body">
-        <div className="signature-label">Аналитика матчей Deadlock</div>
-        <h1>Добро пожаловать!</h1>
+        <div className="signature-label">{t("home.welcomeLabel")}</div>
+        <h1>{t("home.welcomeTitle")}</h1>
         <p className="welcome-text">
-          <span className="logo-accent">Deadlock Stat</span> собирает статистику реальных матчей: винрейты героев,
-          популярные сборки и изменения патчей — всё в одном месте.
+          <span className="logo-accent">Deadlock Stat</span> {t("home.welcomeText")}
         </p>
         <PlayerSearch />
       </div>
 
       <div className="welcome-footer">
-        <div className="welcome-stat" title={matches ? `${matches.toLocaleString("ru-RU")} матчей` : undefined}>
+        <div className="welcome-stat" title={matches ? t("common.matchesCount", { n: formatNumber(matches) }) : undefined}>
           <span className="welcome-stat-icon" aria-hidden="true">◈</span>
-          Проанализировано{" "}
+          {t("home.analyzed")}{" "}
           <strong>{summary.error ? "—" : matches ? formatCompact(matches) : "…"}</strong>
-          <span className="muted"> матчей · за {summary.data?.days ?? 7} дней</span>
+          <span className="muted"> {t("home.analyzedSuffix", { days: summary.data?.days ?? 7 })}</span>
         </div>
         <div className="welcome-source muted">
-          Данные —{" "}
+          {t("home.source")}{" "}
           <a href="https://deadlock-api.com" target="_blank" rel="noreferrer">
             deadlock-api.com
           </a>
@@ -187,6 +194,7 @@ function WelcomeBanner() {
 }
 
 export default function Home() {
+  const { t } = useI18n();
   const rising = useData(fetchRisingHeroes);
   const builds = useData(fetchRecentBuilds);
   const patch = useData(fetchLatestPatch);
@@ -199,12 +207,10 @@ export default function Home() {
       <WelcomeBanner />
 
       <div className="home-section">
-        <SectionHead title="Герои на подъёме" to="/heroes" linkText="Все герои">
-          {risingPatch
-            ? `Кто прибавил в винрейте после патча от ${formatDate(risingPatch.date)} — по сравнению с неделей до него`
-            : "Кто прибавил в винрейте после последнего патча"}
+        <SectionHead title={t("home.risingTitle")} to="/heroes" linkText={t("home.allHeroes")}>
+          {risingPatch ? t("home.risingHintPatch", { date: formatDate(risingPatch.date) }) : t("home.risingHint")}
         </SectionHead>
-        <SectionBody state={rising} label="Считаем винрейты" empty={rising.data?.heroes.length === 0 && "После патча пока мало матчей — загляни позже."}>
+        <SectionBody state={rising} label={t("home.risingLoading")} empty={rising.data?.heroes.length === 0 && t("home.risingEmpty")}>
           <div className="rising-grid">
             {rising.data?.heroes.map((hero) => (
               <RisingHeroCard key={hero.hero_id} hero={hero} />
@@ -214,10 +220,10 @@ export default function Home() {
       </div>
 
       <div className="home-section">
-        <SectionHead title="Свежие сборки" to="/builds" linkText="Мета и сборки">
-          Последние матчи {builds.data?.rank ?? "на высоких рангах"} — сборка самого богатого игрока матча
+        <SectionHead title={t("home.recentTitle")} to="/builds" linkText={t("home.metaLink")}>
+          {t("home.recentHint", { rank: builds.data?.rank ?? "Ascendant+" })}
         </SectionHead>
-        <SectionBody state={builds} label="Загружаем матчи" empty={builds.data?.items.length === 0 && "Свежих матчей пока нет."}>
+        <SectionBody state={builds} label={t("home.matchesLoading")} empty={builds.data?.items.length === 0 && t("home.recentEmpty")}>
           <ul className="match-list">
             {builds.data?.items.map((match) => (
               <RecentMatch key={match.match_id} match={match} showHero />
@@ -233,7 +239,7 @@ export default function Home() {
       {patch.data && (
         <Link to="/patches" className={`patch-strip ${patch.data.kind}`}>
           <div className="patch-strip-text">
-            <div className="signature-label">Последний патч</div>
+            <div className="signature-label">{t("patch.latest")}</div>
             <div className="patch-strip-title">{patch.data.title}</div>
             <div className="patch-strip-meta">
               <time dateTime={patch.data.date}>{formatDate(patch.data.date)}</time>

@@ -3,12 +3,14 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { fetchMatch } from "../api.js";
 import HeroIcon from "../components/HeroIcon.jsx";
 import { formatDuration, formatSouls } from "../utils/format.js";
+import { getLocale, useI18n } from "../i18n.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
 import ItemIcon from "../components/ItemIcon.jsx";
 import ItemTimeline from "../components/ItemTimeline.jsx";
 
 function PlayerItems({ player }) {
+  const { t } = useI18n();
   if (player.timeline?.length > 0) return <ItemTimeline timeline={player.timeline} />;
   if (player.items.length > 0)
     return (
@@ -18,10 +20,12 @@ function PlayerItems({ player }) {
         ))}
       </div>
     );
-  return <span className="muted small">Нет данных о предметах</span>;
+  return <span className="muted small">{t("common.noItems")}</span>;
 }
 
 function PlayerRows({ player: p, highlighted }) {
+  const { t } = useI18n();
+  const name = p.name ?? t("player.hidden");
   const rowClass = highlighted ? "highlight" : "";
   return (
     <tbody className="player-rows">
@@ -32,10 +36,10 @@ function PlayerRows({ player: p, highlighted }) {
             <div className="player-cell">
               {p.account_id ? (
                 <Link to={`/player/${p.account_id}`} className="player-link">
-                  {p.name}
+                  {name}
                 </Link>
               ) : (
-                <span>{p.name}</span>
+                <span>{name}</span>
               )}
               <span className="muted small">
                 {p.hero_slug ? (
@@ -45,7 +49,7 @@ function PlayerRows({ player: p, highlighted }) {
                 ) : (
                   p.hero_name
                 )}{" "}
-                · ур. {p.level}
+                · {t("match.level", { n: p.level })}
               </span>
             </div>
           </div>
@@ -67,13 +71,14 @@ function PlayerRows({ player: p, highlighted }) {
 }
 
 function TeamTable({ team, highlightId }) {
+  const { t } = useI18n();
   return (
     <div className={`team team-${team.team}`}>
       <div className="team-head">
         <h2>{team.name}</h2>
-        <span className={team.won ? "good" : "bad"}>{team.won ? "Победа" : "Поражение"}</span>
+        <span className={team.won ? "good" : "bad"}>{team.won ? t("common.win") : t("common.loss")}</span>
         <span className="muted">
-          {team.kills} убийств · <span className="souls">{formatSouls(team.net_worth)}</span> душ
+          {t("match.kills", { n: team.kills })} · <span className="souls">{formatSouls(team.net_worth)}</span> {t("match.soulsUnit")}
         </span>
       </div>
 
@@ -81,11 +86,11 @@ function TeamTable({ team, highlightId }) {
         <table className="stats-table match-table">
           <thead>
             <tr>
-              <th>Игрок</th>
+              <th>{t("match.player")}</th>
               <th className="num">K / D / A</th>
-              <th className="num">Души</th>
-              <th className="num">Урон</th>
-              <th className="num">Лечение</th>
+              <th className="num">{t("match.souls")}</th>
+              <th className="num">{t("match.damage")}</th>
+              <th className="num">{t("match.healing")}</th>
             </tr>
           </thead>
           {team.players.map((p) => (
@@ -99,6 +104,7 @@ function TeamTable({ team, highlightId }) {
 
 export default function Match() {
   const { matchId } = useParams();
+  const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const highlightId = Number(searchParams.get("player")) || null;
 
@@ -122,10 +128,10 @@ export default function Match() {
     };
   }, [matchId]);
 
-  if (loading) return <LoadingEye label="Загружаем матч" />;
-  if (error) return <p className="status error">Не удалось загрузить матч: {error}</p>;
+  if (loading) return <LoadingEye label={t("match.loading")} />;
+  if (error) return <p className="status error">{t("match.failed", { error })}</p>;
 
-  const date = new Date(match.start_time * 1000).toLocaleString("ru-RU", {
+  const date = new Date(match.start_time * 1000).toLocaleString(getLocale(), {
     day: "numeric",
     month: "long",
     hour: "2-digit",
@@ -135,9 +141,9 @@ export default function Match() {
   return (
     <section className="match-page">
       <div className="page-head">
-        <h1>Матч #{match.match_id}</h1>
+        <h1>{t("match.title", { id: match.match_id })}</h1>
         <p className="muted">
-          {match.mode} · {formatDuration(match.duration_s)} · {date}
+          {t(`mode.${match.mode}`)} · {formatDuration(match.duration_s)} · {date}
         </p>
       </div>
 

@@ -1,30 +1,31 @@
 # Deadlock Stat
 
-Фан-сайт статистики Deadlock: мета героев, сборки с высоких рангов, профили игроков и лидерборд Valve в одном месте.
+Deadlock fan stats site: hero meta, high-rank builds, player profiles and the Valve leaderboard in one place.
 
-## Обзор
+## Overview
 
-Deadlock Stat берёт данные из открытого [Deadlock API](https://api.deadlock-api.com), считает по ним собственную аналитику и отдаёт её React-интерфейсу через бэкенд на FastAPI. Сайт задуман как быстрая шпаргалка перед игрой: кто сейчас силён, что собирать и в каком порядке качать способности. Ключи, регистрация и база данных не нужны.
+Deadlock Stat pulls data from the open [Deadlock API](https://api.deadlock-api.com), computes its own analytics on top of it and serves the results to a React UI through a FastAPI backend. It is meant as a quick pre-game cheat sheet: who is strong right now, what to build and in which order to level abilities. No API keys, sign-up or database required.
 
-## Возможности
+## Features
 
-- Тир-лист меты Ascendant+ за 7 дней с собственным рейтингом из 100, сгруппированный по ролям: Спирит Керри, Ган Керри, Саппорты, Танки, Флекс.
-- Страница героя: популярная сборка, порядок прокачки способностей, предметы по стадиям игры, свежие матчи на высоких рангах.
-- Таблица всех героев с фильтром по рангу (Initiate … Eternus).
-- Поиск игрока по нику, SteamID или ссылке на Steam: ранг, сводка, сигнатурный герой, история матчей.
-- Страница матча: обе команды, K/D/A, урон, предметы.
-- Лидерборд Valve по регионам и топ-10 на главной.
-- Патчноуты: последний патч целиком и архив.
-- Кэш ответов в памяти бэкенда и запуск всего сайта одной командой через Docker.
+- Ascendant+ meta tier list for the last 7 days with our own score out of 100, grouped by role: Spirit Carry, Gun Carry, Supports, Tanks, Flex.
+- Hero page: popular build, ability order, items by game stage, recent high-rank matches.
+- Table of all heroes with a rank filter (Initiate … Eternus).
+- Player search by nickname, SteamID or Steam profile link: rank, summary, signature hero, match history.
+- Match page: both teams, K/D/A, damage, items.
+- Valve leaderboard by region, plus a top-10 preview on the home page.
+- Patch notes: the latest patch in full and an archive.
+- Russian and English UI with a switch in the header.
+- In-memory response cache on the backend and a one-command Docker setup.
 
-## Архитектура
+## Architecture
 
-- `backend/` — FastAPI: клиент Deadlock API с кэшем (`deadlock_client.py`, `cache.py`), расчёты меты, сборок, ролей и порядка прокачки (`meta.py`, `hero_builds.py`, `hero_roles.py`, `ability_order.py`), роутеры в `app/routers/`.
-- `frontend/` — React + Vite: страницы в `src/pages/`, компоненты в `src/components/`, все запросы идут через наш `/api`.
-- `frontend/nginx.conf` — в Docker отдаёт собранный сайт и проксирует `/api` в бэкенд.
-- `docker-compose.yml` — локальный запуск обоих сервисов.
+- `backend/` - FastAPI: Deadlock API client with cache (`deadlock_client.py`, `cache.py`), meta, build, role and ability order calculations (`meta.py`, `hero_builds.py`, `hero_roles.py`, `ability_order.py`), routers in `app/routers/`.
+- `frontend/` - React + Vite: pages in `src/pages/`, components in `src/components/`, translations in `src/locales/` (`i18n.jsx`); every request goes through our `/api`.
+- `frontend/nginx.conf` - in Docker, serves the built site and proxies `/api` to the backend.
+- `docker-compose.yml` - local orchestration of both services.
 
-## Стек
+## Stack
 
 - Python 3.14
 - FastAPI, Uvicorn, httpx
@@ -35,24 +36,24 @@ Deadlock Stat берёт данные из открытого [Deadlock API](htt
 - nginx
 - Docker Compose
 
-## Быстрый старт (Docker)
+## Quick Start (Docker)
 
-Запусти Docker Desktop (дождись **Engine running**) и подними весь сайт:
+Start Docker Desktop (wait for **Engine running**) and bring up the whole site:
 
 ```bash
 docker compose up --build -d
 ```
 
-Сервисы:
+Services:
 
 - UI: http://localhost:8080
-- API: доступен только внутри Docker, снаружи через `http://localhost:8080/api/...`
+- API: internal to Docker, reachable through `http://localhost:8080/api/...`
 
-Остановить: `docker compose down`. Логи: `docker compose logs -f`.
+Stop: `docker compose down`. Logs: `docker compose logs -f`.
 
-## Локальная разработка
+## Local Development
 
-Нужны Python 3.11+ и Node.js 20.19+. Бэкенд и фронтенд запускаются в двух терминалах.
+Requires Python 3.11+ and Node.js 20.19+. Run the backend and the frontend in two terminals.
 
 ### Backend
 
@@ -63,7 +64,7 @@ py -m venv .venv
 .\.venv\Scripts\python -m uvicorn app.main:app --reload
 ```
 
-На macOS / Linux: `python3 -m venv .venv` и `.venv/bin/python` вместо `.\.venv\Scripts\python`.
+On macOS / Linux use `python3 -m venv .venv` and `.venv/bin/python` instead of `.\.venv\Scripts\python`.
 
 ### Frontend
 
@@ -73,32 +74,39 @@ npm install
 npm run dev
 ```
 
-Сайт откроется на http://localhost:5173. Vite проксирует `/api` на бэкенд `http://localhost:8000`,
-интерактивная документация API — http://localhost:8000/docs.
+The site runs at http://localhost:5173. Vite proxies `/api` to the backend at `http://localhost:8000`;
+interactive API docs are at http://localhost:8000/docs.
 
-## Настройки
+## Configuration
 
-Переменные окружения не нужны, основные параметры заданы в коде:
+No environment variables needed; the main parameters live in code:
 
-- `MIN_BADGE`, `MIN_RANK_NAME`, `META_DAYS` (`backend/app/routers/builds.py`) — ранг и период для меты и сборок.
-- `ROLES` (`backend/app/hero_roles.py`) — какой герой в какой роли; кто никуда не попал, уходит во «Флекс».
-- `MIN_TOOK` (`backend/app/ability_order.py`) — где обрывать общий порядок прокачки.
-- `MIN_COST` (`backend/app/hero_builds.py`) — от какой цены предмет считается частью финальной сборки.
+- `MIN_BADGE`, `MIN_RANK_NAME`, `META_DAYS` (`backend/app/routers/builds.py`) - rank and period for the meta and builds.
+- `ROLES` (`backend/app/hero_roles.py`) - which hero belongs to which role; heroes not listed go to Flex.
+- `MIN_TOOK` (`backend/app/ability_order.py`) - where the common ability path is cut off.
+- `MIN_COST` (`backend/app/hero_builds.py`) - minimum item price to count as part of the final build.
+- `frontend/src/locales/ru.js`, `en.js` - UI texts; add a key to both files when adding new text.
 
 ## API
 
-Полный список с примерами — на `/docs`. Основные группы:
+Full list with examples at `/docs`. Main groups:
 
-- `/api/heroes` — статистика героев, ранги, герои на подъёме после патча.
-- `/api/builds` — мета, свежие и популярные сборки, страница героя (`/heroes/{slug}`, `/final`, `/abilities`, `/matches`).
-- `/api/players` — поиск, профиль и история матчей игрока.
-- `/api/matches/{match_id}` — подробности матча.
-- `/api/leaderboard?region=Europe` — лидерборд региона.
-- `/api/patches` — патчноуты.
+- `/api/heroes` - hero stats, ranks, heroes rising after the latest patch.
+- `/api/builds` - meta, recent and popular builds, hero page (`/heroes/{slug}`, `/final`, `/abilities`, `/matches`).
+- `/api/players` - player search, profile and match history.
+- `/api/matches/{match_id}` - match details.
+- `/api/leaderboard?region=Europe` - regional leaderboard.
+- `/api/patches` - patch notes.
 
-## Тесты
+## Tests
 
 ```powershell
 cd backend
 .\.venv\Scripts\python -m pytest
 ```
+
+## Screenshots
+
+![Home page](docs/screenshots/home.png)
+![Meta tier list by role](docs/screenshots/meta.png)
+![Hero page with ability order](docs/screenshots/hero.png)

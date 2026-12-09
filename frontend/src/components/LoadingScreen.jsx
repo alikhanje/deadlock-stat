@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import "./LoadingScreen.css";
+import { useI18n } from "../i18n.jsx";
 
 
 export default function LoadingScreen({ hidden }) {
   const [removed, setRemoved] = useState(false);
   const ref = useRef(null);
+  const { t } = useI18n();
 
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export default function LoadingScreen({ hidden }) {
       ref={ref}
       className={`loading-screen ${hidden ? "is-hidden" : ""}`}
       role="status"
-      aria-label="Загрузка"
+      aria-label={t("common.loading")}
       aria-hidden={hidden}
       onTransitionEnd={handleTransitionEnd}
     >

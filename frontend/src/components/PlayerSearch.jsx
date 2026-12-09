@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { searchPlayers } from "../api.js";
+import { useI18n } from "../i18n.jsx";
 
 export default function PlayerSearch() {
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -38,18 +40,18 @@ export default function PlayerSearch() {
         <input
           className="search search-wide"
           type="search"
-          placeholder="Ник, SteamID или ссылка на профиль Steam"
+          placeholder={t("search.placeholder")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
         <button className="button" type="submit" disabled={loading}>
-          {loading ? "Ищем…" : "Найти"}
+          {loading ? t("search.searching") : t("search.submit")}
         </button>
       </form>
 
       {error && <p className="status error">{error}</p>}
 
-      {results && results.length === 0 && <p className="status">Никого не нашли. Попробуй другой ник или SteamID.</p>}
+      {results && results.length === 0 && <p className="status">{t("search.empty")}</p>}
 
       {results && results.length > 0 && (
         <ul className="search-results">
@@ -61,9 +63,9 @@ export default function PlayerSearch() {
                 ) : (
                   <span className="avatar avatar-sm avatar-empty" />
                 )}
-                <span className="search-result-name">{player.name}</span>
+                <span className="search-result-name">{player.name ?? t("player.fallback", { id: player.account_id })}</span>
                 {player.matches_30d != null && (
-                  <span className="muted">{player.matches_30d} матчей за 30 дн.</span>
+                  <span className="muted">{t("search.matches30", { n: player.matches_30d })}</span>
                 )}
               </Link>
             </li>

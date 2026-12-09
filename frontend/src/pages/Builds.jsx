@@ -6,8 +6,10 @@ import RoleColumn from "../components/RoleColumn.jsx";
 import TierBadge from "../components/TierBadge.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
 import { formatPercent, winRateClass } from "../utils/format.js";
+import { useI18n } from "../i18n.jsx";
 
 function TopHeroCard({ hero }) {
+  const { t } = useI18n();
   return (
     <Link to={`/builds/${hero.slug}`} className="top-hero" style={{ "--hero-rgb": (hero.color ?? [221, 102, 56]).join(", ") }}>
       <div className="top-hero-art">{hero.card && <img src={hero.card} alt="" loading="lazy" />}</div>
@@ -16,7 +18,7 @@ function TopHeroCard({ hero }) {
         <TierBadge tier={hero.tier} rating={hero.rating} />
         <div className="small">
           <span className={winRateClass(hero.win_rate)}>{formatPercent(hero.win_rate)}</span>
-          <span className="muted"> винрейт</span>
+          <span className="muted"> {t("common.winRate")}</span>
         </div>
       </div>
     </Link>
@@ -25,6 +27,7 @@ function TopHeroCard({ hero }) {
 
 
 export default function Builds() {
+  const { t } = useI18n();
   const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -41,8 +44,8 @@ export default function Builds() {
     };
   }, []);
 
-  if (loading) return <LoadingEye label="Загружаем мету" />;
-  if (error) return <p className="status error">Не удалось загрузить: {error}</p>;
+  if (loading) return <LoadingEye label={t("meta.loading")} />;
+  if (error) return <p className="status error">{t("common.loadFailed", { error })}</p>;
 
   const top = meta.heroes.slice(0, 5);
   const heroesById = Object.fromEntries(meta.heroes.map((hero) => [hero.hero_id, hero]));
@@ -50,21 +53,18 @@ export default function Builds() {
   return (
     <section>
       <div className="page-head">
-        <h1>Мета героев</h1>
-        <p className="muted">
-          Матчи {meta.rank} за последние {meta.days} дней. Оценка из 100 складывается из винрейта и популярности
-          героя. Нажми на героя, чтобы увидеть его предметы и свежие игры.
-        </p>
+        <h1>{t("meta.title")}</h1>
+        <p className="muted">{t("meta.subtitle", { rank: meta.rank, days: meta.days })}</p>
       </div>
 
-      <h2 className="section-title">Топ меты</h2>
+      <h2 className="section-title">{t("meta.top")}</h2>
       <div className="top-heroes">
         {top.map((hero) => (
           <TopHeroCard key={hero.hero_id} hero={hero} />
         ))}
       </div>
 
-      <h2 className="section-title">Тир-лист по ролям</h2>
+      <h2 className="section-title">{t("meta.roles")}</h2>
       <div className="role-columns">
         {meta.categories.map((category) => (
           <RoleColumn

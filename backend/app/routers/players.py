@@ -10,7 +10,7 @@ from app.steam_id import parse_player_query
 
 router = APIRouter(prefix="/api/players", tags=["players"])
 
-MATCH_MODES = {1: "Обычный", 4: "Рейтинговый"}
+MATCH_MODES = {1: "normal", 4: "ranked"}
 THIRTY_DAYS = 30 * 24 * 60 * 60
 
 SIGNATURE_MIN_MATCHES = 5
@@ -31,7 +31,7 @@ async def optional(coro, default):
 def short_profile(steam: dict) -> dict:
     return {
         "account_id": steam["account_id"],
-        "name": steam.get("personaname") or f"Игрок {steam['account_id']}",
+        "name": steam.get("personaname"),
         "avatar": steam.get("avatarmedium") or steam.get("avatar"),
         "profile_url": steam.get("profileurl"),
         "matches_30d": steam.get("matches_played_last_30d"),
@@ -104,7 +104,7 @@ def build_hero_stats(history: list[dict], heroes: dict) -> list[dict]:
     return [
         {
             "hero_id": hero_id,
-            "name": heroes.get(hero_id, {}).get("name", f"Герой {hero_id}"),
+            "name": heroes.get(hero_id, {}).get("name", f"#{hero_id}"),
             "image": heroes.get(hero_id, {}).get("image"),
             "slug": heroes.get(hero_id, {}).get("slug"),
             "matches": s["matches"],
@@ -166,7 +166,7 @@ async def search_players(q: str = Query(min_length=1, max_length=100)):
         profiles = await optional(api.get_json("/v1/players/steam", {"account_ids": account_id}, ttl=600), [])
         if profiles:
             return [short_profile(profiles[0])]
-        return [{"account_id": account_id, "name": f"Игрок {account_id}", "avatar": None, "matches_30d": None}]
+        return [{"account_id": account_id, "name": None, "avatar": None, "matches_30d": None}]
 
     results = await api.get_json("/v1/players/steam-search", {"search_query": q, "limit": 10}, ttl=300)
     return [short_profile(p) for p in results]
@@ -186,7 +186,7 @@ async def get_player(account_id: int):
         raise HTTPException(404, "Игрок не найден")
 
     profile = short_profile(profiles[0]) if profiles else {
-        "account_id": account_id, "name": f"Игрок {account_id}", "avatar": None, "profile_url": None,
+        "account_id": account_id, "name": None, "avatar": None, "profile_url": None,
     }
     profile.pop("matches_30d", None)
 
@@ -216,7 +216,7 @@ async def get_player_matches(
         items.append({
             "match_id": m["match_id"],
             "hero_id": m["hero_id"],
-            "hero_name": hero.get("name", f"Герой {m['hero_id']}"),
+            "hero_name": hero.get("name", f"#{m['hero_id']}"),
             "hero_image": hero.get("image"),
             "start_time": m["start_time"],
             "duration_s": m["match_duration_s"],
@@ -227,7 +227,7 @@ async def get_player_matches(
             "net_worth": m["net_worth"],
             "last_hits": m["last_hits"],
             "hero_level": m["hero_level"],
-            "mode": MATCH_MODES.get(m["match_mode"], "Другой"),
+            "mode": MATCH_MODES.get(m["match_mode"], "other"),
         })
 
     return {"total": len(history), "items": items}

@@ -4,10 +4,13 @@ import ItemIcon from "./ItemIcon.jsx";
 import ItemTimeline from "./ItemTimeline.jsx";
 import MatchLineup from "./MatchLineup.jsx";
 import { formatDuration, formatSouls, timeAgo } from "../utils/format.js";
+import { useI18n } from "../i18n.jsx";
 
 
 export default function RecentMatch({ match, showHero = false }) {
+  const { t } = useI18n();
   const hero = showHero ? match.hero : null;
+  const playerName = match.name ?? t("player.hidden");
   const hasTimeline = match.timeline?.length > 0;
 
   return (
@@ -28,14 +31,14 @@ export default function RecentMatch({ match, showHero = false }) {
             <div className="recent-player-name">
               {hero ? (
                 <>
-                  {hero.name} <span className="muted">· {match.name}</span>
+                  {hero.name} <span className="muted">· {playerName}</span>
                 </>
               ) : (
-                match.name
+                playerName
               )}
             </div>
             <div className="small">
-              <span className={match.won ? "good" : "bad"}>{match.won ? "Победа" : "Поражение"}</span>
+              <span className={match.won ? "good" : "bad"}>{match.won ? t("common.win") : t("common.loss")}</span>
               <span className="muted"> · {timeAgo(match.start_time)}</span>
             </div>
           </div>
@@ -71,7 +74,7 @@ export default function RecentMatch({ match, showHero = false }) {
             ))}
           </div>
         ) : (
-          <div className="muted small">Нет данных о предметах</div>
+          <div className="muted small">{t("common.noItems")}</div>
         )}
       </Link>
     </li>

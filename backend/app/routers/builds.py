@@ -109,7 +109,7 @@ def match_lineup(match: dict, player: dict, heroes: dict) -> dict:
     def entry(p: dict) -> dict:
         hero = heroes.get(p.get("hero_id"), {})
         return {
-            "name": hero.get("name", f"Герой {p.get('hero_id')}"),
+            "name": hero.get("name", f"#{p.get('hero_id')}"),
             "slug": hero.get("slug"),
             "image": hero.get("image"),
             "is_player": p is player,
@@ -144,7 +144,7 @@ async def describe_players(picked: list[tuple[dict, dict]], detailed: bool = Fal
             "rank": build_rank({"rank": badge // 10, "subrank": badge % 10}, ranks_map) if badge else None,
             "hero": hero_info(hero) if hero else None,
             "account_id": p.get("account_id"),
-            "name": steam.get("personaname") or "Скрытый игрок",
+            "name": steam.get("personaname"),
             "avatar": steam.get("avatar"),
             "kills": p.get("kills", 0),
             "deaths": p.get("deaths", 0),
@@ -258,7 +258,7 @@ async def hero_popular_build(slug: str):
     build = await hero_final_build(hero_id, items_map)
     return {**popular_info(), "build": build if build and build["core"] else None}
 
-ABILITY_MIN_MATCHES = 30  # редкие продолжения отсекаем, чтобы проценты в конце пути не строились на единицах игр
+ABILITY_MIN_MATCHES = 30
 
 
 @router.get("/heroes/{slug}/abilities")
