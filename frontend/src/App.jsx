@@ -13,7 +13,7 @@ import { InitialLoadProvider } from "./initialLoad.jsx";
 const TABS = [
   { to: "/", label: "Главная" },
   { to: "/heroes", label: "Герои" },
-  { to: "/builds", label: "Сборки" },
+  { to: "/builds", label: "Мета" },
   { to: "/leaderboard", label: "Лидерборд" },
   { to: "/patches", label: "Патчи" },
 ];
