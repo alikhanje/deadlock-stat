@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from app import cache
 from app import deadlock_client as api
+from app.ability_order import most_common_order
 from app.hero_builds import MIN_COST, common_final_build
 from app.hero_roles import group_by_roles
 from app.meta import build_item_stages, rate_heroes
@@ -256,6 +257,26 @@ async def hero_popular_build(slug: str):
     hero_id, items_map = await asyncio.gather(hero_id_by_slug(slug), api.get_items_map())
     build = await hero_final_build(hero_id, items_map)
     return {**popular_info(), "build": build if build and build["core"] else None}
+
+ABILITY_MIN_MATCHES = 30  # редкие продолжения отсекаем, чтобы проценты в конце пути не строились на единицах игр
+
+
+@router.get("/heroes/{slug}/abilities")
+async def hero_ability_order(slug: str):
+    """Самый частый порядок прокачки способностей героя (Ascendant+, 7 дней)."""
+    hero_id = await hero_id_by_slug(slug)
+    params = {**analytics_params(), "hero_id": hero_id, "min_matches": ABILITY_MIN_MATCHES}
+    abilities, nodes = await asyncio.gather(
+        api.get_hero_abilities(hero_id),
+        api.get_json("/v1/analytics/ability-order-tree", params, ttl=1800, timeout=60),
+    )
+    return {
+        "rank": MIN_RANK_NAME,
+        "days": META_DAYS,
+        "abilities": abilities,
+        "order": most_common_order(nodes),
+    }
+
 
 @router.get("/heroes/{slug}/matches")
 async def hero_recent_matches(slug: str):

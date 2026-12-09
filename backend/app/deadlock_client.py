@@ -1,3 +1,4 @@
+import asyncio
 import re
 
 import httpx
@@ -82,6 +83,28 @@ async def get_item_components() -> dict[int, set[int]]:
         if ids:
             components[item["id"]] = ids
     return components
+
+
+async def get_hero_abilities(hero_id: int) -> list[dict]:
+    heroes, items = await asyncio.gather(
+        get_json("/v1/assets/heroes", {"only_active": "true"}, ttl=3600),
+        get_json("/v1/assets/items", ttl=3600),
+    )
+    hero = next((h for h in heroes if h["id"] == hero_id), None)
+    if hero is None:
+        return []
+    by_class = {item.get("class_name"): item for item in items}
+    abilities = []
+    for slot in range(1, 5):
+        item = by_class.get((hero.get("items") or {}).get(f"signature{slot}"))
+        if item:
+            abilities.append({
+                "id": item["id"],
+                "slot": slot,
+                "name": item.get("name"),
+                "image": item.get("image_webp") or item.get("image"),
+            })
+    return abilities
 
 
 async def get_ranks_map() -> dict[int, dict]:
