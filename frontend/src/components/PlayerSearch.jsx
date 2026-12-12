@@ -40,6 +40,7 @@ export default function PlayerSearch() {
         <input
           className="search search-wide"
           type="search"
+          aria-label={t("search.label")}
           placeholder={t("search.placeholder")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}

@@ -9,6 +9,7 @@ import { formatNumber, formatPercent, winRateClass } from "../utils/format.js";
 import { useI18n } from "../i18n.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
+import { usePageMeta } from "../usePageMeta.js";
 
 const PAGE_SIZE = 20;
 
@@ -70,6 +71,12 @@ export default function Player() {
       setLoadingMore(false);
     }
   }
+
+  const playerName = player && (player.name ?? t("player.fallback", { id: player.account_id }));
+  usePageMeta(
+    playerName && t("seo.player.title", { name: playerName }),
+    playerName && t("seo.player.description", { name: playerName }),
+  );
 
   if (loading) return <LoadingEye label={t("player.loading")} />;
   if (error && !player) return <p className="status error">{t("common.loadFailed", { error })}</p>;

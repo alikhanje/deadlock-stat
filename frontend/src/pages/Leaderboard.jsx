@@ -6,12 +6,14 @@ import LoadingEye from "../components/LoadingEye.jsx";
 import RegionPicker from "../components/RegionPicker.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
 import { useI18n } from "../i18n.jsx";
+import { usePageMeta } from "../usePageMeta.js";
 
 const PAGE_SIZE = 100;
 
 export default function Leaderboard() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useI18n();
+  usePageMeta(t("seo.leaderboard.title"), t("seo.leaderboard.description"));
   const region = searchParams.get("region") || DEFAULT_REGION;
 
   const [rows, setRows] = useState([]);

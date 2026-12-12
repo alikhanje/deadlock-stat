@@ -11,6 +11,7 @@ import TierBadge from "../components/TierBadge.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
 import { formatNumber, formatPercent, winRateClass } from "../utils/format.js";
 import { useI18n } from "../i18n.jsx";
+import { usePageMeta } from "../usePageMeta.js";
 
 function ItemStage({ stage }) {
   const { t } = useI18n();
@@ -93,6 +94,12 @@ export default function BuildHero() {
     };
   }, [heroSlug]);
 
+  const heroName = build?.hero?.name;
+  usePageMeta(
+    heroName && t("seo.hero.title", { name: heroName }),
+    heroName && t("seo.hero.description", { name: heroName }),
+  );
+
   if (loading) return <LoadingEye label={t("hero.loading")} />;
   if (error) return <p className="status error">{t("common.loadFailed", { error })}</p>;
 
@@ -113,7 +120,7 @@ export default function BuildHero() {
           <div className="signature-label">
             {build.rank} · {t("common.days", { n: build.days })}
           </div>
-          <div className="signature-name">{hero.name}</div>
+          <h1 className="signature-name">{hero.name}</h1>
           <TierBadge tier={hero.tier} rating={hero.rating} />
           <div className="signature-stats">
             <div>

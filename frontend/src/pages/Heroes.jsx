@@ -7,6 +7,7 @@ import { formatNumber, formatPercent, winRateClass } from "../utils/format.js";
 import { useI18n } from "../i18n.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
+import { usePageMeta } from "../usePageMeta.js";
 
 
 const COLUMNS = [
@@ -25,6 +26,7 @@ function readNumber(params, key, max) {
 export default function Heroes() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useI18n();
+  usePageMeta(t("seo.heroes.title"), t("seo.heroes.description"));
   const tier = readNumber(searchParams, "tier", 11);
 
   const [rows, setRows] = useState([]);
@@ -105,6 +107,7 @@ export default function Heroes() {
       <input
         className="search"
         type="search"
+        aria-label={t("heroes.searchLabel")}
         placeholder={t("heroes.search")}
         value={search}
         onChange={(event) => setSearch(event.target.value)}
@@ -119,11 +122,17 @@ export default function Heroes() {
               {COLUMNS.map((col) => (
                 <th
                   key={col.key}
-                  className={"num sortable" + (col.key === sortKey ? " active" : "")}
-                  onClick={() => handleSort(col.key)}
+                  className="num"
+                  aria-sort={col.key === sortKey ? (sortDesc ? "descending" : "ascending") : undefined}
                 >
-                  {t(col.label)}
-                  {col.key === sortKey && (sortDesc ? " ▼" : " ▲")}
+                  <button
+                    type="button"
+                    className={"sortable" + (col.key === sortKey ? " active" : "")}
+                    onClick={() => handleSort(col.key)}
+                  >
+                    {t(col.label)}
+                    {col.key === sortKey && (sortDesc ? " ▼" : " ▲")}
+                  </button>
                 </th>
               ))}
             </tr>

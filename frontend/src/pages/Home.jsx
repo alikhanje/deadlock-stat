@@ -19,6 +19,7 @@ import RegionPicker from "../components/RegionPicker.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
 import { daysAgo, formatChange, formatCompact, formatDate, formatNumber, formatPercent } from "../utils/format.js";
 import { useI18n } from "../i18n.jsx";
+import { usePageMeta } from "../usePageMeta.js";
 
 function useData(fetcher) {
   const [state, setState] = useState({ data: null, error: null });
@@ -195,6 +196,7 @@ function WelcomeBanner() {
 
 export default function Home() {
   const { t } = useI18n();
+  usePageMeta(t("seo.home.title"), t("seo.home.description"));
   const rising = useData(fetchRisingHeroes);
   const builds = useData(fetchRecentBuilds);
   const patch = useData(fetchLatestPatch);

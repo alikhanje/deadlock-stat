@@ -8,6 +8,7 @@ import { useInitialLoad } from "../initialLoad.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
 import ItemIcon from "../components/ItemIcon.jsx";
 import ItemTimeline from "../components/ItemTimeline.jsx";
+import { usePageMeta } from "../usePageMeta.js";
 
 function PlayerItems({ player }) {
   const { t } = useI18n();
@@ -127,6 +128,8 @@ export default function Match() {
       cancelled = true;
     };
   }, [matchId]);
+
+  usePageMeta(t("seo.match.title", { id: matchId }), t("seo.match.description", { id: matchId }));
 
   if (loading) return <LoadingEye label={t("match.loading")} />;
   if (error) return <p className="status error">{t("match.failed", { error })}</p>;

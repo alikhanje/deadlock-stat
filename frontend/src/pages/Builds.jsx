@@ -7,6 +7,7 @@ import TierBadge from "../components/TierBadge.jsx";
 import { useInitialLoad } from "../initialLoad.jsx";
 import { formatPercent, winRateClass } from "../utils/format.js";
 import { useI18n } from "../i18n.jsx";
+import { usePageMeta } from "../usePageMeta.js";
 
 function TopHeroCard({ hero }) {
   const { t } = useI18n();
@@ -28,6 +29,7 @@ function TopHeroCard({ hero }) {
 
 export default function Builds() {
   const { t } = useI18n();
+  usePageMeta(t("seo.meta.title"), t("seo.meta.description"));
   const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

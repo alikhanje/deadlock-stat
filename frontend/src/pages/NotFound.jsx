@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { useI18n } from "../i18n.jsx";
+import { usePageMeta } from "../usePageMeta.js";
 
 export default function NotFound() {
   const { t } = useI18n();
+  usePageMeta(t("seo.notFound.title"), t("seo.home.description"));
   return (
     <section>
       <div className="page-head">

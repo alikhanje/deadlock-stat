@@ -6,6 +6,7 @@ import { useInitialLoad } from "../initialLoad.jsx";
 import PatchKind from "../components/PatchKind.jsx";
 import { daysAgo, formatDate } from "../utils/format.js";
 import { useI18n } from "../i18n.jsx";
+import { usePageMeta } from "../usePageMeta.js";
 
 function PatchMeta({ patch }) {
   const { t } = useI18n();
@@ -28,6 +29,7 @@ function PatchMeta({ patch }) {
 
 export default function Patches() {
   const { t } = useI18n();
+  usePageMeta(t("seo.patches.title"), t("seo.patches.description"));
   const [patches, setPatches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
