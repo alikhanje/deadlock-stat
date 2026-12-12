@@ -9,6 +9,8 @@ export default defineConfig({
 
     proxy: {
       "/api": "http://localhost:8000",
+      "/robots.txt": { target: "http://localhost:8000", changeOrigin: false },
+      "/sitemap.xml": { target: "http://localhost:8000", changeOrigin: false },
     },
   },
 });

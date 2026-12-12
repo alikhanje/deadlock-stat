@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import deadlock_client
-from app.routers import builds, heroes, leaderboard, matches, patches, players
+from app.routers import builds, heroes, leaderboard, matches, patches, players, seo
 
 
 
@@ -37,6 +37,7 @@ app.include_router(builds.router)
 app.include_router(patches.router)
 app.include_router(heroes.router)
 app.include_router(leaderboard.router)
+app.include_router(seo.router)
 
 
 
