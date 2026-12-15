@@ -1,0 +1,221 @@
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.header-tools {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.header-tools .lang-switch {
+  position: static;
+  margin-left: 0;
+}
+
+.festive-toggle {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.festive-toggle svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.festive-toggle:hover {
+  color: var(--text);
+}
+
+.festive-toggle[aria-pressed="true"] {
+  color: #dcecf8;
+}
+
+.festive .site-header {
+  position: relative;
+  z-index: 5;
+}
+
+.garland {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 46px;
+  background: url("./garland.svg") repeat-x center top;
+  pointer-events: none;
+}
+
+.garland span {
+  position: absolute;
+  inset: 0;
+  background: url("./garland-glow-1.svg") repeat-x center top;
+  animation: garland-glow 4.2s ease-in-out infinite;
+}
+
+.garland span:nth-child(2) {
+  background-image: url("./garland-glow-2.svg");
+  animation-delay: -1.4s;
+}
+
+.garland span:nth-child(3) {
+  background-image: url("./garland-glow-3.svg");
+  animation-delay: -2.8s;
+}
+
+@keyframes garland-glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.festive .site-header ~ main {
+  padding-top: 26px;
+}
+
+.festive .logo {
+  position: relative;
+}
+
+.festive .logo::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: -9px;
+  width: 25px;
+  height: 18px;
+  background: url("./hat.svg") center / contain no-repeat;
+  transform: rotate(-16deg);
+}
+
+.festive .welcome,
+.festive .signature {
+  position: relative;
+  overflow: visible;
+}
+
+.festive .welcome::before,
+.festive .signature::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -13px;
+  right: -4px;
+  left: -4px;
+  height: 34px;
+  border-radius: 12px 12px 0 0;
+  background: url("./snowcap.svg") repeat-x;
+  pointer-events: none;
+}
+
+.ornament {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 56px;
+  width: 112px;
+  padding-top: 62px;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  animation: ornament-swing 5s ease-in-out infinite;
+}
+
+.ornament::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 52px;
+  background: linear-gradient(#8d7a55, #d9b871);
+}
+
+.ornament::after {
+  content: "";
+  position: absolute;
+  top: 51px;
+  left: 50%;
+  width: 24px;
+  height: 14px;
+  margin-left: -12px;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(90deg, #7d6233, #f0d596 45%, #8d6f3c);
+}
+
+.ornament img {
+  display: block;
+  border-radius: 50%;
+  box-shadow: 0 10px 34px rgba(221, 102, 56, 0.35);
+}
+
+@keyframes ornament-swing {
+  0%,
+  100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+@media (max-width: 860px) {
+  .ornament {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .header-tools {
+    position: absolute;
+    top: 11px;
+    right: 16px;
+  }
+
+  .festive .logo::before {
+    top: 0;
+  }
+
+  .garland,
+  .garland span {
+    height: 37px;
+    background-size: 320px auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garland span,
+  .ornament {
+    animation: none;
+  }
+}
+
+.festive .welcome h1 {
+  font-size: clamp(17px, 5.6vw, 44px);
+}
+
+.festive .back-link {
+  display: inline-block;
+  margin-top: 22px;
+}

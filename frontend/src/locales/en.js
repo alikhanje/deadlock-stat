@@ -104,6 +104,12 @@ export default {
   "patch.original": "Original ↗",
   "patch.latest": "Latest patch",
 
+  "festive.countdown": "New Year {when}",
+  "festive.upcoming": "Happy holidays!",
+  "festive.newYear": "Happy New Year!",
+  "festive.turnOff": "Turn off holiday decorations",
+  "festive.turnOn": "Turn on holiday decorations",
+
   "home.welcomeLabel": "Deadlock match analytics",
   "home.welcomeTitle": "Welcome!",
   "home.welcomeText": "collects stats from real matches: hero win rates, popular builds and patch changes — all in one place.",

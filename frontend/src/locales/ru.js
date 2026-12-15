@@ -104,6 +104,12 @@ export default {
   "patch.original": "Оригинал ↗",
   "patch.latest": "Последний патч",
 
+  "festive.countdown": "Новый год {when}",
+  "festive.upcoming": "С наступающим!",
+  "festive.newYear": "С Новым годом!",
+  "festive.turnOff": "Выключить новогоднее оформление",
+  "festive.turnOn": "Включить новогоднее оформление",
+
   "home.welcomeLabel": "Аналитика матчей Deadlock",
   "home.welcomeTitle": "Добро пожаловать!",
   "home.welcomeText": "собирает статистику реальных матчей: винрейты героев, популярные сборки и изменения патчей — всё в одном месте.",

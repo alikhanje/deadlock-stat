@@ -10,6 +10,8 @@ import BuildHero from "./pages/BuildHero.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
 import { InitialLoadProvider } from "./initialLoad.jsx";
 import { LANGUAGES, useI18n } from "./i18n.jsx";
+import { FestiveToggle, Garland } from "./festive/festive.jsx";
+import Snowfall from "./festive/Snowfall.jsx";
 
 const TABS = [
   { to: "/", label: "nav.home" },
@@ -56,8 +58,12 @@ export default function App() {
             ))}
           </nav>
 
-          <LanguageSwitch />
+          <div className="header-tools">
+            <FestiveToggle />
+            <LanguageSwitch />
+          </div>
         </div>
+        <Garland />
       </header>
 
       <main className="container">
@@ -73,6 +79,8 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+
+      <Snowfall />
     </InitialLoadProvider>
   );
 }

@@ -5,13 +5,16 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import { LanguageProvider } from "./i18n.jsx";
 import "./index.css";
+import { FestiveProvider } from "./festive/festive.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <LanguageProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <FestiveProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </FestiveProvider>
     </LanguageProvider>
   </StrictMode>
 );

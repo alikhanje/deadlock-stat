@@ -20,6 +20,7 @@ import { useInitialLoad } from "../initialLoad.jsx";
 import { daysAgo, formatChange, formatCompact, formatDate, formatNumber, formatPercent } from "../utils/format.js";
 import { useI18n } from "../i18n.jsx";
 import { usePageMeta } from "../usePageMeta.js";
+import { Ornament, useFestiveWelcome } from "../festive/festive.jsx";
 
 function useData(fetcher) {
   const [state, setState] = useState({ data: null, error: null });
@@ -162,14 +163,16 @@ function LeaderboardPreview() {
 
 function WelcomeBanner() {
   const { t } = useI18n();
+  const welcome = useFestiveWelcome();
   const summary = useData(fetchSummary);
   const matches = summary.data?.matches;
 
   return (
     <div className="welcome">
+      <Ornament />
       <div className="welcome-body">
-        <div className="signature-label">{t("home.welcomeLabel")}</div>
-        <h1>{t("home.welcomeTitle")}</h1>
+        <div className="signature-label">{welcome.label}</div>
+        <h1>{welcome.title}</h1>
         <p className="welcome-text">
           <span className="logo-accent">Deadlock Stat</span> {t("home.welcomeText")}
         </p>
