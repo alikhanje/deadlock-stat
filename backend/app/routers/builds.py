@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Query
 from app import cache
 from app import deadlock_client as api
 from app.ability_order import most_common_order
+from app.community_builds import build_name, top_builds
 from app.hero_builds import MIN_COST, common_final_build
 from app.hero_roles import group_by_roles
 from app.meta import build_item_stages, rate_heroes
@@ -257,6 +258,33 @@ async def hero_popular_build(slug: str):
     hero_id, items_map = await asyncio.gather(hero_id_by_slug(slug), api.get_items_map())
     build = await hero_final_build(hero_id, items_map)
     return {**popular_info(), "build": build if build and build["core"] else None}
+
+
+COMMUNITY_DAYS = 30
+
+
+async def community_build_name(build_id: int) -> str | None:
+    params = {"build_id": build_id, "only_latest": "true"}
+    try:
+        return build_name(await api.get_json("/v1/builds", params, ttl=3600))
+    except HTTPException:
+        return None
+
+
+@router.get("/heroes/{slug}/community")
+async def hero_community_builds(slug: str):
+    hero_id = await hero_id_by_slug(slug)
+    params = {"hero_ids": hero_id, "min_average_badge": MIN_BADGE, "min_unix_timestamp": since(COMMUNITY_DAYS)}
+    stats = await api.get_json("/v1/analytics/hero-build-stats", params, ttl=3600, timeout=60)
+
+    builds = top_builds(stats)
+    names = await asyncio.gather(*(community_build_name(build["id"]) for build in builds))
+    return {
+        "rank": MIN_RANK_NAME,
+        "days": COMMUNITY_DAYS,
+        "items": [{**build, "name": name} for build, name in zip(builds, names)],
+    }
+
 
 ABILITY_MIN_MATCHES = 30
 
