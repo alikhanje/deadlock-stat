@@ -74,6 +74,10 @@ export function fetchHeroPopularBuild(slug) {
   return getJson(`/api/builds/heroes/${slug}/final`);
 }
 
+export function fetchHeroCommunityBuilds(slug) {
+  return getJson(`/api/builds/heroes/${slug}/community`);
+}
+
 export function fetchHeroAbilityOrder(slug) {
   return getJson(`/api/builds/heroes/${slug}/abilities`);
 }

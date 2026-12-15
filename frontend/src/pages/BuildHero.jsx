@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { fetchHeroAbilityOrder, fetchHeroBuild, fetchHeroBuildMatches, fetchHeroPopularBuild } from "../api.js";
+import { fetchHeroAbilityOrder, fetchHeroBuild, fetchHeroBuildMatches, fetchHeroCommunityBuilds, fetchHeroPopularBuild } from "../api.js";
 import AbilityOrder from "../components/AbilityOrder.jsx";
+import CommunityBuilds from "../components/CommunityBuilds.jsx";
 import HeroBackdrop from "../components/HeroBackdrop.jsx";
 import ItemIcon from "../components/ItemIcon.jsx";
 import LoadingEye from "../components/LoadingEye.jsx";
@@ -58,6 +59,9 @@ export default function BuildHero() {
   const [popular, setPopular] = useState(null);
   const [popularError, setPopularError] = useState(null);
 
+  const [community, setCommunity] = useState(null);
+  const [communityError, setCommunityError] = useState(null);
+
   const [abilities, setAbilities] = useState(null);
   const [abilitiesError, setAbilitiesError] = useState(null);
 
@@ -69,6 +73,8 @@ export default function BuildHero() {
     setMatchesError(null);
     setPopular(null);
     setPopularError(null);
+    setCommunity(null);
+    setCommunityError(null);
     setAbilities(null);
     setAbilitiesError(null);
 
@@ -80,6 +86,10 @@ export default function BuildHero() {
     fetchHeroPopularBuild(heroSlug)
       .then((data) => !cancelled && setPopular(data))
       .catch((err) => !cancelled && setPopularError(err.message));
+
+    fetchHeroCommunityBuilds(heroSlug)
+      .then((data) => !cancelled && setCommunity(data))
+      .catch((err) => !cancelled && setCommunityError(err.message));
 
     fetchHeroAbilityOrder(heroSlug)
       .then((data) => !cancelled && setAbilities(data))
@@ -105,6 +115,7 @@ export default function BuildHero() {
 
   const { hero } = build;
   const heroRgb = (hero.color ?? [221, 102, 56]).join(", ");
+  const communityBuilds = <CommunityBuilds data={community} error={communityError} />;
 
   return (
     <section className="hero-page" style={{ "--hero-rgb": heroRgb }}>
@@ -149,10 +160,15 @@ export default function BuildHero() {
       ) : popular === null ? (
         <LoadingEye label={t("hero.popularLoading")} compact />
       ) : popular.build === null ? (
-        <p className="status">{t("hero.popularEmpty")}</p>
+        <div className="popular-build hero-popular-build">
+          <p className="muted">{t("hero.popularEmpty")}</p>
+          {communityBuilds}
+        </div>
       ) : (
         <ul className="popular-builds hero-popular-build">
-          <PopularBuild build={popular.build} hero={hero} showHero={false} />
+          <PopularBuild build={popular.build} hero={hero} showHero={false}>
+            {communityBuilds}
+          </PopularBuild>
         </ul>
       )}
 

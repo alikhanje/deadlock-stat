@@ -16,7 +16,7 @@ function BuildItem({ item, size, showMinute }) {
   );
 }
 
-export default function PopularBuild({ build, hero = build.hero, showHero = true }) {
+export default function PopularBuild({ build, hero = build.hero, showHero = true, children }) {
   const { t } = useI18n();
   return (
     <li className="popular-build" style={{ "--hero-rgb": (hero?.color ?? [221, 102, 56]).join(", ") }}>
@@ -52,6 +52,8 @@ export default function PopularBuild({ build, hero = build.hero, showHero = true
           </div>
         )}
       </div>
+
+      {children}
     </li>
   );
 }
