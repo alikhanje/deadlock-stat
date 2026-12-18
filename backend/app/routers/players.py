@@ -6,6 +6,7 @@ from collections import defaultdict
 from fastapi import APIRouter, HTTPException, Query
 
 from app import deadlock_client as api
+from app import player_analysis as analysis
 from app.steam_id import parse_player_query
 
 router = APIRouter(prefix="/api/players", tags=["players"])
@@ -158,6 +159,27 @@ def build_signature_hero(hero_stats: list[dict], heroes: dict, total_matches: in
 
 
 
+async def get_peer_curve(hero_id: int, badges: tuple[int, int] | None) -> list[dict]:
+    params = {"hero_ids": hero_id, "resolution": 0}
+    if badges:
+        params["min_average_badge"], params["max_average_badge"] = badges
+    try:
+        return await api.get_json("/v1/analytics/player-performance-curve", params, ttl=6 * 3600, timeout=40)
+    except HTTPException:
+        return []
+
+
+async def get_peer_curves(account_id: int, history: list[dict], hero_ids: set[int]) -> dict[int, list[dict]]:
+    rank = await optional(api.get_json(f"/v1/players/{account_id}/rank", ttl=300), None)
+    badge = (rank or {}).get("badge") or next(
+        (m["ranked_display_badge"] for m in history if m.get("ranked_display_badge")), None
+    )
+    badges = analysis.badge_range(badge)
+    ids = sorted(hero_ids)
+    curves = await asyncio.gather(*(get_peer_curve(h, badges) for h in ids))
+    return dict(zip(ids, curves))
+
+
 @router.get("/search")
 async def search_players(q: str = Query(min_length=1, max_length=100)):
     account_id = parse_player_query(q)
@@ -209,9 +231,13 @@ async def get_player_matches(
 ):
 
     history, heroes = await asyncio.gather(get_history(account_id), api.get_heroes_map())
+    page = history[offset : offset + limit]
+
+    form = analysis.form_by_match(history, {m["match_id"] for m in page})
+    curves = await get_peer_curves(account_id, history, {m["hero_id"] for m in page if analysis.is_playable(m)})
 
     items = []
-    for m in history[offset : offset + limit]:
+    for m in page:
         hero = heroes.get(m["hero_id"], {})
         items.append({
             "match_id": m["match_id"],
@@ -228,6 +254,8 @@ async def get_player_matches(
             "last_hits": m["last_hits"],
             "hero_level": m["hero_level"],
             "mode": MATCH_MODES.get(m["match_mode"], "other"),
+            "form": form.get(m["match_id"]),
+            "souls_vs_peers": analysis.souls_vs_peers(m, curves.get(m["hero_id"], [])),
         })
 
     return {"total": len(history), "items": items}
