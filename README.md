@@ -9,18 +9,20 @@ Deadlock Stat pulls data from the open [Deadlock API](https://api.deadlock-api.c
 ## Features
 
 - Ascendant+ meta tier list for the last 7 days with our own score out of 100, grouped by role: Spirit Carry, Gun Carry, Supports, Tanks, Flex.
-- Hero page: popular build, ability order, items by game stage, recent high-rank matches.
+- Hero page: popular build with the top 5 player builds, ability order, items by game stage, recent high-rank matches.
 - Table of all heroes with a rank filter (Initiate … Eternus).
 - Player search by nickname, SteamID or Steam profile link: rank, summary, signature hero, match history.
+- Match form in the player's history: a green or red triangle on the hero icon shows a game better or worse than the player's usual one on that hero, and a triangle next to souls compares them with players of the same rank, hero and match length.
 - Match page: both teams, K/D/A, damage, items.
 - Valve leaderboard by region, plus a top-10 preview on the home page.
 - Patch notes: the latest patch in full and an archive.
 - Russian and English UI with a switch in the header.
+- New Year theme from December 1 to January 14 (snow, garland, countdown) with an off switch in the header.
 - In-memory response cache on the backend and a one-command Docker setup.
 
 ## Architecture
 
-- `backend/` - FastAPI: Deadlock API client with cache (`deadlock_client.py`, `cache.py`), meta, build, role and ability order calculations (`meta.py`, `hero_builds.py`, `hero_roles.py`, `ability_order.py`), routers in `app/routers/`.
+- `backend/` - FastAPI: Deadlock API client with cache (`deadlock_client.py`, `cache.py`), meta, build, role and ability order and player form calculations (`meta.py`, `hero_builds.py`, `hero_roles.py`, `ability_order.py`, `player_analysis.py`), routers in `app/routers/`.
 - `frontend/` - React + Vite: pages in `src/pages/`, components in `src/components/`, translations in `src/locales/` (`i18n.jsx`); every request goes through our `/api`.
 - `frontend/nginx.conf` - in Docker, serves the built site and proxies `/api` to the backend.
 - `docker-compose.yml` - local orchestration of both services.
@@ -109,4 +111,5 @@ cd backend
 
 ![Home page](docs/screenshots/home.png)
 ![Meta tier list by role](docs/screenshots/meta.png)
-![Hero page with ability order](docs/screenshots/hero.png)
+![Hero page with player builds and ability order](docs/screenshots/hero.png)
+![Player profile with match form](docs/screenshots/player.png)
