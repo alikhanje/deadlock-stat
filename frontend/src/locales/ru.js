@@ -208,6 +208,9 @@ export default {
   "player.matchesCol": "Матчи",
   "player.recent": "Последние матчи",
   "player.recentCount": "{shown} из {total}",
+  "match.formHero": "{score} к обычной игре игрока на {hero}",
+  "match.formAll": "{score} к обычной игре игрока",
+  "match.soulsPeers": "У других игроков этого ранга на {hero} к {time}: {souls} душ ({diff})",
 
   "match.loading": "Загружаем матч",
   "match.failed": "Не удалось загрузить матч: {error}",

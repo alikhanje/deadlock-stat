@@ -2339,3 +2339,48 @@ a.match-row {
     grid-row: 2;
   }
 }
+
+.match-row .souls {
+  white-space: nowrap;
+}
+
+.match-avatar {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.form-badge {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.form-badge.good {
+  color: var(--good);
+}
+
+.form-badge.bad {
+  color: var(--bad);
+}
+
+.trend {
+  font-size: 0.75em;
+}
+
+.trend.good {
+  color: var(--good);
+}
+
+.trend.bad {
+  color: var(--bad);
+}

@@ -208,6 +208,9 @@ export default {
   "player.matchesCol": "Matches",
   "player.recent": "Recent matches",
   "player.recentCount": "{shown} of {total}",
+  "match.formHero": "{score} vs the player's usual game on {hero}",
+  "match.formAll": "{score} vs the player's usual game",
+  "match.soulsPeers": "Other players of this rank on {hero} by {time}: {souls} souls ({diff})",
 
   "match.loading": "Loading match",
   "match.failed": "Failed to load the match: {error}",
